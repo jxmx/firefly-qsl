@@ -202,6 +202,11 @@ function rate_limit_count(string $bucket, int $window, bool $record = false): in
     }
     flock($fh, LOCK_UN);
     fclose($fh);
+
+    // Now and then, sweep out files left by clients that have gone away.
+    if ($record && random_int(1, 100) === 1) {
+        rate_limit_cleanup();
+    }
     return count($times);
 }
 

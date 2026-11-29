@@ -39,7 +39,7 @@ The following are the major changes in version 3:
     shipped default. Settings can instead go in a `config.local.php` next to
     it (see the end of `config.php`), which keeps passwords out of git.
 3. Copy or upload all of the files to your webserver directory or hosting account.
-4. Ensure the `cards` and `templates` subdirectories are writable by the
+4. Ensure the `templates` subdirectory is writable by the
 webserver. If this is being installed in a hosting provider than this is
 likely the default.
 5. Create the MySQL database as needed and load the `qsl.sql` into your MySQL server
@@ -60,7 +60,7 @@ example cards in `examples/` to try things out.
 
 4. It is recommended to delete the existing website files and upload fresh ones from
     the latest release rather than try to hand-deleve the changes.
-5. Ensure the `cards` and `templates` subdirectories are writable by the
+5. Ensure the `templates` subdirectory is writable by the
     webserver. If this is being installed in a hosting provider than this is
     likely the default.
 
@@ -80,9 +80,9 @@ putting the base files in a subdirectory `/qsl` resultes in the URL
 includes, configs, images, etc. are all relative paths so the application
 should be installable virtually anywhere.
 
-The `qslmaint.php` script is run randomly on an index.php page with a 1 in 4
-randomized chance by default of doing housekeeping. Cards are sent straight to
-the browser and are not saved on the server.
+Cards are sent straight to the browser and are not saved on the server.
+Installs upgraded from an earlier version can delete the old `cards/`
+directory and `qslmaint.php`.
 
 ## Security
 Firefly QSL is meant to face the public internet. Some points to know:
@@ -101,7 +101,7 @@ Firefly QSL is meant to face the public internet. Some points to know:
 * **Web server hardening.** The included `.htaccess` files (Apache) block
   `.git` and other hidden files, `lib/`, the SQL, Markdown and ADIF files, and
   the command-line loader, and stop anything but images being served from
-  `cards/` and `templates/`. They need `AllowOverride All` (or at least
+  `templates/`. They need `AllowOverride All` (or at least
   `Options`, `AuthConfig` and `FileInfo`). On nginx, add the equivalent to the
   site's `server` block:
 
@@ -110,7 +110,7 @@ Firefly QSL is meant to face the public internet. Some points to know:
   location ~ ^/(.*/)?lib/                                      { deny all; }
   location ~ \.(sql|adi|adif|md|scss|map|bak|orig|swp|dist)$  { deny all; }
   location ~ (config\.local|qsladifloader-cli|adif_parser)\.php$ { deny all; }
-  location ~ ^/(.*/)?(cards|templates)/.*\.(?!(jpe?g|png|webp)$)[^/]+$ { deny all; }
+  location ~ ^/(.*/)?templates/.*\.(?!(jpe?g|png|webp)$)[^/]+$ { deny all; }
   ```
 * Don't keep log files in the web directory. Upload them through the loader.
 

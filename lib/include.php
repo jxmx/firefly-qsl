@@ -15,9 +15,6 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-/** Marks a request that went through the app's bootstrap (see qslmaint.php). */
-const FIREFLY_QSL = true;
-
 require_once(__DIR__ . "/session.php");
 require_once(__DIR__ . "/funcs.php");
 ff_session_start();

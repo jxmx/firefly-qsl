@@ -1,7 +1,4 @@
 # Files the web server writes at runtime
-cards/*
-!cards/.placeholder
-!cards/.htaccess
 templates/*
 !templates/.placeholder
 !templates/.htaccess
