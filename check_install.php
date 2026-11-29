@@ -134,7 +134,7 @@ function check_install(){
 		<div class="row ff-footerbar">
 			<div class="col-6">
 				<p>Powered by Firefly QSL (formerly SmoothQSL)<br>by Jason McCormick <span class="pw-mono">N8EI</span> &middot;
-				<a href="https://github.com/jxmx/smooth-qsl">GitHub</a></p>
+				<a href="https://github.com/jxmx/firefly-qsl">GitHub</a></p>
 			</div>
 			<div class="col-6 text-end">
                 &nbsp;

@@ -30,7 +30,7 @@ The following are the major changes in version 3:
 * Basic ability to use an xxMP stack (e.g. LAMP, WAMP, etc.)
 
 ## New Installation
-1. Download the [latest stable release](https://github.com/jxmx/smooth-qsl/releases/latest).
+1. Download the [latest stable release](https://github.com/jxmx/firefly-qsl/releases/latest).
 2. Edit `config.php` and change the configuration parameters as necessary.
 3. Copy or upload all of the files to your webserver directory or hosting account.
 4. Ensure the `cards` subdirectory is writable by the webserver. If this is
@@ -40,7 +40,7 @@ being installed in a hosting provider than this is likely the default.
 
 ## Upgrading from 2.x to 3
 1. Backup your existing data and database
-2. Download the [latest stable release](https://github.com/jxmx/smooth-qsl/releases/latest).
+2. Download the [latest stable release](https://github.com/jxmx/firefly-qsl/releases/latest).
 3. Edit the new `config.php` and merge the configuration from the old `qsoconfig.php`
     into the new file. The only material change is `$qsl_load_key` has been replaced
     with `$club_password`.
