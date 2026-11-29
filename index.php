@@ -46,7 +46,7 @@ require_once(__DIR__ . "/header.php");
 <div class="container px-4">
 	<div class="row mt-2 gx-5">
 		<div class="col d-flex">
-			<div class="p-3 shadow rounded-3">
+			<div class="ff-panel">
 				<p>Welcome to the <?php echo $club_name; ?> QSL printing system.
 				This system allows you retrieve and print QSLs for QSOs with the
 				callsigns listed to the right. To begin, enter your callsign
@@ -54,14 +54,14 @@ require_once(__DIR__ . "/header.php");
 				<hr>
 				<form id="indexsearch" name="indexsearch" action="qslfetch.php"
 					method="post" novalidate>
-					<label for="call" class="form-label"><b>Enter the Callign to Search For:</b></label>
+					<label for="call" class="form-label"><b>Enter the Callsign to Search For:</b></label>
 					<input type="text" name="call" class="form-control">
 					<button type="submit" class="btn btn-primary my-2">Search for QSOs</button>
 				</form>
 			</div>
 		</div>
 		<div class="col d-flex">
-			<div class="p-3 shadow rounded-3">
+			<div class="ff-panel">
 				<p>
 				<b>Available QSLs from:</b> <?php echo $avail_callsigns; ?><br>
 				<b>First QSO Date:</b> <?php echo $qso_fdate; ?><br>

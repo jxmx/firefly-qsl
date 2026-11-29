@@ -83,7 +83,7 @@ include_once("header.php");
 <main>
 	<div class="container">
 		<div class="row mt-3">
-			<div class="col-12 shadow rounded-3 p-3">
+			<div class="col-12 ff-panel">
                 <div class="container">
                     <div class="row m-3 px-3 justify-content-center">
                         <div class="col-md-6">

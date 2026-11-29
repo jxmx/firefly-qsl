@@ -52,7 +52,7 @@ include_once("header.php");
 <main>
 	<div class="container">
 		<div class="row">
-			<div class="col-12 shadow rounded-3">
+			<div class="col-12 ff-panel">
 			The following QSOs were found in the ADIF
 			file provided. Please review the QSOs and then click <b>Commit</b> at
 			the bottom of the table. If there is a problem with any entry below,
@@ -61,7 +61,7 @@ include_once("header.php");
 			<b><i>Please note that this tool does not deduplicate QSOs
 			so please make sure not to upload any duplicates.</i></b></p>
 			<table class="table table-sm table-striped table-hover">
-				<thead class="rounded-3">
+				<thead>
 					<tr>
 						<th>Date</th>
 						<th>Time</th>
@@ -81,14 +81,14 @@ foreach($logs as $log){
 	$trunc_comment = substr($log["comment"], 0, 20);
 	print <<<EOT
 		<tr>
-			<td>{$log["date"]}</td>
-			<td>{$log["time"]}</td>
-			<td>{$log["call"]}</td>
-			<td>{$log["freq"]}</td>
+			<td class="pw-mono">{$log["date"]}</td>
+			<td class="pw-mono">{$log["time"]}</td>
+			<td class="pw-mono">{$log["call"]}</td>
+			<td class="pw-mono">{$log["freq"]}</td>
 			<td>{$log["band"]}</td>
 			<td>{$log["mode"]}</td>
-			<td>{$log["rst"]}</td>
-			<td>{$log["operator"]}</td>
+			<td class="pw-mono">{$log["rst"]}</td>
+			<td class="pw-mono">{$log["operator"]}</td>
 			<td>{$trunc_comment}</td>
 		</tr>
 	EOT;

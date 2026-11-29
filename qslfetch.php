@@ -45,7 +45,7 @@ $call = strtoupper(strcleaner($_POST["call"]));
 <main>
 	<div class="container">
 		<div class="row mt-3">
-			<div class="col-12 shadow rounded-3 text-center p-3">
+			<div class="col-12 ff-panel text-center">
 
 <?php
 
@@ -120,11 +120,11 @@ try{
 
 			print <<<EOT
 				<tr>
-					<td><input type="checkbox" name="qq[]" value="{$qsoid}"></td>
-					<td>{$callsign}</td>
-					<td>{$qsodate}</td>
-					<td>{$freqmode}</td>
-					<td>{$rstrcvd}</td>
+					<td><input type="checkbox" class="form-check-input" name="qq[]" value="{$qsoid}" aria-label="Print QSO with {$callsign} at {$qsodate}"></td>
+					<td class="pw-mono">{$callsign}</td>
+					<td class="pw-mono">{$qsodate}</td>
+					<td class="pw-mono">{$freqmode}</td>
+					<td class="pw-mono">{$rstrcvd}</td>
 					<td>{$mode}</td>
 					{$operator}
 				</tr>
@@ -137,7 +137,7 @@ try{
 			<p>Click the checkbox next to each QSO you want to print on the certificate.
 			You may select up to {$qsl_num_qso_rows} QSOs per certificate.</p>
 
-			<button type="submit" class="btn btn-secondary">Retrieve</button>
+			<button type="submit" class="btn btn-primary">Retrieve</button>
 			</form>
 		EOT;
 

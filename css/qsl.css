@@ -1,95 +1,22 @@
- :root {
-	/** core page **/
-	--page-bg: white;
-	--page-text: black;
-
-	/** custom colors **/
-	--ff-accent-red: #841617;
-	--ff-white-ish: #FEFEFE;
-	--ff-gunmetal: #353839;
-	--ff-typeahead: #FFBF00;
-	--ff-silver: #C0C0C0;
-	--ff-darker-gray: #414A4C;
-	--ff-twilight-indigo: #1F305E;
-	--ff-flag-red: #CE2029;
-	--ff-cornflower: #6495ED;
-
-	/** variables for div section header titles **/
-	--ff-titlebars-bg: var(--ff-silver);
-	--ff-titlebars-fg: var(--ff-gunmetal);
-
-	/** variables for the footer **/
-	--ff-footer-bg: var(--ff-accent-red);
-	--ff-footer-fg: var(--ff-white-ish);
-
-	/** variables for the navbar **/
-	--ff-navbar-items: var(--ff-darker-gray);
-
-	/** Variables for the station set box **/
-	--ff-stationset-box-bg: var(--ff-silver);
-
-	/** Boostrap overrides **/
-	--bs-primary: var(--ff-twilight-indigo);
-	--bs-danger: var(--ff-flag-red);
-	--ff-bs-hover-primary: var(--ff-cornflower);
-	--ff-bs-hover-danger: var(--ff-white-ish);
-}
-
-.btn-primary {
-  --bs-btn-bg: var(--bs-primary) !important;
-  --bs-btn-border-color: var(--bs-primary) !important;
-  --bs-btn-hover-bg: color-mix(in srgb, var(--ff-bs-hover-primary) 85%, black) !important;
-  --bs-btn-active-bg: color-mix(in srgb, var(--ff-bs-hover-primary) 70%, black) !important;
-}
-
-.btn-danger {
-  --bs-btn-bg: var(--bs-danger) !important;
-  --bs-btn-border-color: var(--bs-danger) !important;
-  --bs-btn-hover-bg: color-mix(in srgb, var(--ff-bs-hover-danger) 85%, black) !important;
-  --bs-btn-active-bg: color-mix(in srgb, var(--ff-bs-hover-danger) 70%, black) !important;
-}
-
-
-[data-theme="dark"] {
-	/** core page **/
-	--page-bg: rgb(53,56,57);
-	--page-text: white;
-
-	/** variables for div section header titles **/
-	--ff-titlebars-bg: var(--ff-darker-gray);
-	--ff-titlebars-fg: var(--ff-white-ish);
-
-	/** variables for the navbar **/
-	--ff-navbar-items: var(--ff-silver);
-
-	/** Variables for the station set box **/
-	--ff-stationset-box-bg: var(--ff-gunmetal);
-}
-
-/** bootstrap-specific things **/
-[data-bs-theme="dark"] , [data-bs-theme="dark"] .table {
-	--bs-table-bg: transparent !important;
-
-	/** shadows on the boxes **/
-  	--bs-box-shadow: 0 .5rem 1rem rgba(255, 255, 255, .12);
-  	--bs-box-shadow-sm: 0 .125rem .25rem rgba(255, 255, 255, .08);
-  	--bs-box-shadow-lg: 0 1rem 3rem rgba(255, 255, 255, .18);
-}
+/*
+App overrides for Firefly QSL on Packet Warriors "Carbon & Signal" v1.5.0.
+Load order: bootstrap.min.css, pw-tokens.css, pw-fonts.css, pw-bootstrap.css,
+then this file. Use --pw-* role tokens here; do not add raw brand colors.
+*/
 
 html, body {
 	height: 100%;
 	margin: 0;
-	background: var(--page-bg);
-	color: var(--page-text);
 }
 
-header {
-	border-bottom: 3px solid var(--ff-accent-red);
-	margin-bottom: 15px;
+body {
+	background: var(--pw-canvas);
+	color: var(--pw-text);
 }
 
-main {
-	flex: 1; /* push footer down */
+::selection {
+	background: var(--pw-selection);
+	color: var(--pw-on-selection);
 }
 
 .ff-page-wrapper {
@@ -98,83 +25,176 @@ main {
 	flex-direction: column;
 }
 
-.header-logo {
-	max-height: 65px;
-	max-width: 100%;
-	height: auto;
-	border-radius: 12px;
-	margin-top: 8px;
+main {
+	flex: 1; /* push footer down */
+	padding-bottom: var(--pw-space-5);
 }
 
-.ff-footer {
-	margin-top: 25px;
-	color: var(--ff-white-ish);
-	background-color: var(--ff-footer-bg);
+/* ---- Header ---- */
+.ff-header {
+	background: var(--pw-surface);
+	border-bottom: 3px solid var(--pw-brand-signal);
+	padding: var(--pw-space-3) 0;
+	margin-bottom: var(--pw-space-5);
 }
 
-.ff-footerbar a:link, .ff-footerbar a:hover, .ff-footerbar a:active, .ff-footerbar a:visited {
-	color: var(--ff-footer-fg);;
-}
-
-.ff-stationset-box {
-	background: var(--ff-stationset-box-bg);
-}
-
-
-.f-nav-header {
+.ff-brand {
 	display: inline-flex;
+	align-items: center;
+	gap: var(--pw-space-2);
+	text-decoration: none;
+	color: var(--pw-text);
+}
+
+.ff-brand-symbol {
+	width: 48px;
+	height: 48px;
+	flex: none;
+}
+
+.ff-wordmark {
+	font-weight: 700;
+	font-size: var(--pw-size-xl);
+	letter-spacing: -.035em;
+	line-height: 1.1;
+	color: var(--pw-text);
+	white-space: nowrap;
+}
+
+.ff-wordmark .ff-product {
+	color: var(--pw-firefly);
+}
+
+/* Theme-specific logo artwork (flat-light vs flat-dark) */
+.ff-logo-dark { display: none; }
+[data-pw-theme="dark"] .ff-logo-light { display: none; }
+[data-pw-theme="dark"] .ff-logo-dark { display: inline-block; }
+
+.ff-header-content {
+	font-size: var(--pw-size-lg);
+	font-weight: 600;
+}
+
+.ff-nav-header {
+	display: inline-flex;
+	gap: var(--pw-space-1);
+}
+
+.ff-nav-header .nav-link {
+	color: var(--pw-muted);
+	border-radius: var(--pw-radius);
+	min-width: 44px;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.ff-nav-header .nav-link:hover,
+.ff-nav-header .nav-link.show {
+	color: var(--pw-text);
+	background: var(--pw-hover);
 }
 
 .nav-bi-big {
-	font-size: 2rem;
-}
-.nav-link, .nav-link:hover{
-	color: var(--ff-navbar-item) !important;
-}
-
-.ff-titlebars {
-	background-color: var(--ff-titlebars-bg);
-	color: var(--ff-titlebars-fg);
+	font-size: 1.5rem;
 }
 
 /* hides the down-carat for menu dropdowns */
 .dropdown-toggle::after { display: none; }
 
-.form-label {
-  font-weight: bold;
+/* ---- Panels (replaces shadowed boxes) ---- */
+.ff-panel {
+	background: var(--pw-surface);
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius-panel);
+	padding: var(--pw-space-4);
 }
 
+.ff-panel hr {
+	border-color: var(--pw-border);
+	opacity: 1;
+}
 
+.ff-titlebars {
+	background-color: var(--pw-raised);
+	color: var(--pw-text);
+	font-weight: 600;
+}
 
+.ff-stationset-box {
+	background: var(--pw-raised);
+}
 
+/* ---- Forms ---- */
+.form-label {
+	font-weight: 600;
+	font-size: var(--pw-size-sm);
+	margin-bottom: .3rem;
+}
 
+.form-text {
+	color: var(--pw-muted);
+	font-size: var(--pw-size-xs);
+}
+
+/* ---- Alerts: left status rule, subtle background ---- */
+.alert {
+	border: 0;
+	border-inline-start: 3px solid var(--bs-alert-border-color);
+	border-radius: var(--pw-radius);
+	color: var(--pw-text);
+}
+
+.alert-secondary {
+	--bs-alert-bg: var(--pw-info-bg);
+	--bs-alert-border-color: var(--pw-info);
+}
+
+/* ---- Tables ---- */
+.table {
+	font-size: var(--pw-size-sm);
+}
+
+.table th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* Callsigns, frequencies, times and identifiers */
+.pw-mono, code, pre {
+	font-family: var(--pw-mono);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ---- QSL card display (card artwork itself is never recolored) ---- */
+.qsl-img {
+	border: 1px solid var(--pw-border);
+	border-radius: var(--pw-radius);
+}
 
 .qsl-page-note {
-	color: black;
+	color: var(--pw-text);
 }
 
-.table-hover > thead > tr > th {
-  background-color: #2E64FE;
-  color:#f3f3f3;
-  font-size:1.1em;
+/* ---- Footer ---- */
+.ff-footer {
+	margin-top: auto;
+	background: var(--pw-surface);
+	color: var(--pw-muted);
+	border-top: 1px solid var(--pw-border);
+	font-size: var(--pw-size-xs);
 }
 
-.table-hover > tbody > tr:hover {
-  background-color: #E6E6E6;
+.ff-footer p {
+	margin: 0;
 }
 
-input#submit {
-  cursor:pointer; /*forces the cursor to change to a hand when the button is hovered*/
-  padding:5px 25px; /*add some padding to the inside of the button*/
-  background:#2e64fe; /*the colour of the button*/
-  border:1px solid #ffffff; /*required or the default border for the browser will appear*/
-  color:#f3f3f3;
-  font-size:1.1em;
-}
-input#submit:hover, input#submit:focus {
-  background-color :#0431b4; /*make the background a little darker*/
+.ff-footer a {
+	color: var(--pw-link);
+	text-underline-offset: .2em;
 }
 
-.qsl-img {
-	border: 5px solid #eaeaea;
+@media (prefers-reduced-motion: reduce) {
+	* { transition: none !important; }
 }

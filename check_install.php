@@ -96,28 +96,31 @@ function check_install(){
 ?>
 
 <!doctype html>
-<html>
+<html lang="en" data-pw-product="firefly">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Install Test | Firefly QSL</title>
+	<script src="js/header.js"></script>
 	<link href="css/bootstrap.min.css" rel="stylesheet">
 	<link href="css/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="css/pw-tokens.css" rel="stylesheet">
+	<link href="css/pw-fonts.css" rel="stylesheet">
+	<link href="css/pw-bootstrap.css" rel="stylesheet">
 	<?php
 		if(isset($ff_additional_css)){
 			print($ff_additional_css);
 		}
 	?>
 	<link href="css/qsl.css" rel="stylesheet">
-    <link rel="icon" href="img/Firefly_Logo_FavIco_96sq.png">
-    <script src="js/header.js"></script>
+	<link rel="icon" href="img/firefly-icon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="ff-page-wrapper">
 <main>
 	<div class="container">
 		<div class="row mt-5">
-			<div class="col-12 shadow rounded-3">
+			<div class="col-12 ff-panel">
                 <h2>Installation Check</h2>
                 <hr>
                 <?php check_install(); ?>
@@ -126,13 +129,12 @@ function check_install(){
     </div>
 </main>
 
-<footer class="footer mt-auto py-1 ff-footer">
+<footer class="ff-footer py-2">
 	<div class="container">
-		<div class="row d-flex ff-footerbar p-2">
+		<div class="row ff-footerbar">
 			<div class="col-6">
-				<i>Powered by Firefly QSL (formerly SmoothQSL)<br>by Jason McCormick N8EI -
-				<a href="https://github.com/jxmx/smooth-qsl" tabindex="-1">GitHub</a>
-				</i>
+				<p>Powered by Firefly QSL (formerly SmoothQSL)<br>by Jason McCormick <span class="pw-mono">N8EI</span> &middot;
+				<a href="https://github.com/jxmx/smooth-qsl">GitHub</a></p>
 			</div>
 			<div class="col-6 text-end">
                 &nbsp;

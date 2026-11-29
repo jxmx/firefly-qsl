@@ -31,7 +31,7 @@ include_once("header.php");
 <main>
 	<div class="container">
 		<div class="row mt-3">
-			<div class="col-12 shadow rounded-3 text-center p-3">
+			<div class="col-12 ff-panel text-center">
 <?php
 try{
 	$logs = $_SESSION['logs'];
