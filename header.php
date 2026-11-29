@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="en" data-pw-product="firefly">
+<?php
+	// Browsers say when a page is being loaded into a frame; marking it here
+	// hides the station's menu even if the frame blocks scripts (js/header.js
+	// does the same for browsers that don't send the header).
+	$ff_framed = ($_SERVER['HTTP_SEC_FETCH_DEST'] ?? '') === 'iframe';
+?>
+<html lang="en" data-pw-product="firefly"<?php if ($ff_framed) print(' data-ff-embedded="true"'); ?>>
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,7 +42,7 @@
 
         <!-- right box -->
         <ul class="nav ff-nav-header">
-            <li class="nav-item dropdown">
+            <li class="nav-item dropdown ff-station-menu">
                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"
                     role="button" aria-expanded="false" aria-label="Menu">
                     <i class="bi bi-list nav-bi-big" aria-hidden="true"></i>

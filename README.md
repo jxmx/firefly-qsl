@@ -98,6 +98,9 @@ Firefly QSL is meant to face the public internet. Some points to know:
 * **Rate limits** for logins and card rendering are kept per client address
   in the system temp directory. Behind a reverse proxy every visitor shares
   the proxy's address, so the limits apply to all of them together.
+* **Embedding.** Only the public pages may be shown in a frame on another
+  site, and only on the sites in `$embed_allowed_sites` (any site by
+  default). The login and station pages refuse to be framed.
 * **Web server hardening.** The included `.htaccess` files (Apache) block
   `.git` and other hidden files, `lib/`, the SQL, Markdown and ADIF files, and
   the command-line loader, and stop anything but images being served from
@@ -196,18 +199,29 @@ If you replace the image with one of a different size, the existing layout
 is scaled to match.
 
 # Embedding Firefly QSL in another Site
-It is possible to embed Firefly QSL in another site via an `<iframe>`
-tag. For example, one user of Firefly QSL is embedding it in their
-QRZ.com page. To embed the application, it's imperative to use
-the `sandbox="allow-downloads"` attributes on the `<iframe>`
-object or in-browser security will not permit the download of the
-file. For example:
+The public pages (search, QSO list and card) can be embedded in another
+site, such as a club website or a QRZ.com page, with an `<iframe>`:
 
+```html
+<iframe src="https://example.com/qsl/"
+  sandbox="allow-forms allow-scripts allow-same-origin allow-downloads allow-modals"
+  width="1000" height="700" style="border: 0;"
+  title="Get your QSL card"></iframe>
 ```
-<iframe sandbox="allow-downloads" frameborder="1" height="700px"
-  name="myiFrame"scrolling="no" src="https://example.com/qsl/"
-  style="border:0px #ffffff none;" width="1000px"></iframe>
-```
+
+If you use the `sandbox` attribute it must include all of those values:
+`allow-forms` for the search, `allow-scripts` and `allow-modals` for the
+QSO selection checks, `allow-same-origin` for the theme choice, and
+`allow-downloads` for the card download. `sandbox="allow-downloads"` on its
+own blocks the search. Leaving `sandbox` off entirely also works.
+
+`$embed_allowed_sites` in `config.php` sets which sites may embed the
+public pages. The default, `"*"`, allows any site. To allow only some, list
+them, for example `"https://www.qrz.com https://example.org"`. The pages
+for the station (login, loader, Card Designer, ADIF export) can never be
+shown in a frame on another site, and the station's menu is hidden when the
+public pages are framed. Load logs and design the card by opening Firefly
+QSL directly.
 
 # Contributing and Support
 All code contributions will be considered if you send me a pull request

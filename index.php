@@ -15,6 +15,10 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+// This page is for the public and may be embedded in another site
+// (see $embed_allowed_sites in config.php).
+const FF_EMBEDDABLE = true;
+
 // This is the page title in <head>>. It's followed by "| Firefly QSL"
 require_once(__DIR__ . "/lib/include.php");
 

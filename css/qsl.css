@@ -324,3 +324,7 @@ body.designer-dragging * {
 @media (prefers-reduced-motion: reduce) {
 	* { transition: none !important; }
 }
+
+/* In a frame on another site, hide the station's menu (its pages can't be
+   shown there); js/header.js sets data-ff-embedded. */
+[data-ff-embedded] .ff-station-menu { display: none; }
