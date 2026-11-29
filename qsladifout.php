@@ -34,21 +34,26 @@ $stmt = $db->pdo()->prepare($qry);
 $stmt->execute();
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-foreach($rows as $row){
-	//$r = sprintf("%s,%s,%s,%s,%s,%s,%s,%s,%s",
-	//	$row["callsign"], $row["band"], $row["freq"], $row["rstrcvd"],
-	//	$row["qsodate"], $row["timeon"], $row["operator"], $row["station"], $row["mode"], $row['location']);
+/** Writes one ADIF field, skipping it when the value is empty. */
+function adif_field(string $name, $value): void {
+	$value = (string)$value;
+	if($value !== ""){
+		printf("<%s:%d>%s ", $name, strlen($value), $value);
+	}
+}
 
-	printf("<CALL:%d>%s ", strlen($row["callsign"]), $row["callsign"]);
-	printf("<FREQ:%d>%s ", strlen($row["freq"]), $row["freq"]);
-	printf("<MODE:%d>%s ", strlen($row["mode"]), $row["mode"]);
-	printf("<MY_CITY:%d>%s ", strlen($row["location"]), $row["location"]);
-	printf("<OPERATOR:%d>%s ", strlen($row["operator"]), $row["operator"]);
-	printf("<STATION_CALLSIGN:%d>%s ", strlen($row["station"]), $row["station"]);
-	$qdate = str_replace("-", "", $row["qsodate"]);
-	printf("<QSO_DATE:%d>%s ", strlen($qdate), $qdate);
-	$qtime = str_replace(":", "", $row["timeon"]);
-	printf("<TIME_ON:%d>%s ", strlen($qtime), $qtime);
+foreach($rows as $row){
+	adif_field("CALL", $row["callsign"]);
+	adif_field("BAND", $row["band"]);
+	adif_field("FREQ", $row["freq"]);
+	adif_field("MODE", $row["mode"]);
+	adif_field("RST_RCVD", $row["rstrcvd"]);
+	adif_field("MY_CITY", $row["location"]);
+	adif_field("OPERATOR", $row["operator"]);
+	adif_field("STATION_CALLSIGN", $row["station"]);
+	adif_field("QSO_DATE", str_replace("-", "", (string)$row["qsodate"]));
+	adif_field("TIME_ON", str_replace(":", "", (string)$row["timeon"]));
+	adif_field("COMMENT", $row["comment"]);
 	print "<EOR>\n\n";
 }
 
