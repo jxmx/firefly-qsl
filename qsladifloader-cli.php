@@ -14,91 +14,73 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
+
+/*
+Loads an ADIF file from the command line:
+
+    php qsladifloader-cli.php -c CALLSIGN -f FILE.adi -l "QTH / location"
+
+It does the same as the web loader (load.php) without the review step.
+*/
+
+if (PHP_SAPI !== 'cli') {
+	http_response_code(404);
+	exit;
+}
+
 require_once(__DIR__ . "/lib/include.php");
+require_once(__DIR__ . "/adif_parser.php");
 
 $options = getopt("c:f:l:");
 
-if( preg_match('/^[A-Za-z0-9]+$/', strcleaner($options['c'])) == 0){
-	print "ERROR: Invalid callsign format or missing -c CALLSIGN option\n";
-	exit;
+if( !isset($options['c']) || !is_string($options['c']) || !is_callsign($options['c']) ){
+	fwrite(STDERR, "ERROR: Invalid callsign format or missing -c CALLSIGN option\n");
+	exit(1);
 }
 $csign = strtoupper(strcleaner($options['c']));
 
-if(!isset($options["l"])){
-	print "ERROR: Missing required -l LOCALE option";
-	exit;
-}
-
-
-printf("%s QSL Print System\n\n", $club_call);
-
-print("The following QSOs were found in the ADIF file provided\n");
-
-printf("Time\tCall\tFreq\tBand\tMode\RST\tOp\n");
-
-$adif = new ADIF_Parser;
-$adif->load_from_file($options['f']);
-$adif->initialize();
-$insert = "";
-while($rec = $adif->get_record()){
-	$starttime = microtime(true);
-	if(count($rec) == 0){
-		break;
-	}
-
-	$a_date = preg_replace('/^([0-9]{4})([0-9]{2})([0-9]{2})$/', '$1-$2-$3',
-		numcleaner($rec["qso_date"]));
-	$a_time = preg_replace('/^([0-9]{2})([0-9]{2})([0-9]{2})$/', '$1:$2',
-		numcleaner($rec["time_on"]));
-	$a_call = strtoupper(strcleaner($rec["call"]));
-	$a_freq = strcleaner($rec["freq"]);
-	$a_band = "";
-	if(isset($rec["band"])){
-		$a_band = strcleaner($rec["band"]);
-	} else {
-		$a_band = "";
-	}
-	$a_mode = strcleaner($rec["mode"]);
-	$a_rst = strcleaner($rec["rst_rcvd"]);
-	$a_oper = "";
-	if(!isset($rec["operator"]) || strlen($rec["operator"]) == 0){
-		$a_oper = $csign;
-	} else {
-		$a_oper = $rec["operator"];
-	}
-	printf("%s %s\t%s\t%s\t%s\t%s\t%s\t%s\n",
-		$a_date, $a_time, $a_call, $a_freq, $a_band, $a_mode, $a_rst, $a_oper);
-
-	#callsign,band,freq,rstrcvd,qsodate,timeon,operator,station,mode,county
-	$insert .= sprintf("(\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"),",
-			addslashes($a_call), addslashes($a_band), addslashes($a_freq), addslashes($a_rst),
-			$a_date, $a_time, addslashes($a_oper), $club_call, addslashes($a_mode),
-			addslashes(strcleaner($options["l"])));
-
-	$endtime = microtime(true);
-	printf("Record processed in %0.6f s\n", $endtime - $starttime);
-}
-
-$starttime = microtime(true);
-$insert = base64_encode(substr($insert, 0, strlen($insert) - 1));
-$transid = hash("sha256", $insert);
-
-# insert the transaction
-$conn = new mysqli($db_server, $db_user, $db_pass, $db_db);
-if( $conn->connect_error){
-	die("Connection failed: " . $conn->connect_error);
-}
-$sql = sprintf("INSERT INTO trans (transid,transdata,transtimet) VALUES ('%s','%s','%s')",
-	$transid, $insert, time());
-
-if( $conn->query($sql) === true ){
-	$sql = sprintf("DELETE FROM trans WHERE transtimet < %d", time() - 300);
-	$conn->query($sql);
-} else {
-	print("ERROR: Problem staging database commit transaction\n");
+if( !isset($options['f']) || !is_string($options['f']) || !is_readable($options['f']) ){
+	fwrite(STDERR, "ERROR: Missing or unreadable -f ADIF_FILE option\n");
 	exit(1);
 }
-$endtime = microtime(true);
-printf("Database insert prepped in %0.6f s\n", $endtime - $starttime);
 
+if( !isset($options['l']) || !is_string($options['l']) ){
+	fwrite(STDERR, "ERROR: Missing required -l LOCATION option\n");
+	exit(1);
+}
+$location = strcleaner($options['l']);
+
+$logs = adif_to_array($options['f'], $csign, $location);
+if( !is_array($logs) || count($logs) == 0 ){
+	fwrite(STDERR, "\nERROR: No QSOs could be read from the ADIF file\n");
+	exit(1);
+}
+
+printf("%s QSL Print System\n\n", $club_call);
+print("The following QSOs were found in the ADIF file provided\n");
+print("Date\tTime\tCall\tFreq\tBand\tMode\tRST\tOp\n");
+
+$sql = "INSERT INTO qsos (callsign, band, freq, rstrcvd, qsodate, timeon, operator,
+	station, mode, location, comment) VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+
+try {
+	$db->pdo()->beginTransaction();
+	$stmt = $db->pdo()->prepare($sql);
+	foreach($logs as $log){
+		printf("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", $log['date'], $log['time'],
+			$log['call'], $log['freq'], $log['band'], $log['mode'], $log['rst'], $log['operator']);
+		$stmt->execute([ $log['call'], $log['band'], $log['freq'], $log['rst'],
+			$log['date'], $log['time'], $log['operator'], $log['station'],
+			$log['mode'], $log['location'], $log['comment'] ]);
+	}
+	$db->pdo()->commit();
+} catch(Exception $e){
+	if( $db->pdo()->inTransaction() ){
+		$db->pdo()->rollBack();
+	}
+	fwrite(STDERR, "ERROR: The QSOs could not be saved: " . $e->getMessage() . "\n");
+	exit(1);
+}
+
+printf("\nLoaded %d QSOs.\n", count($logs));
 exit(0);

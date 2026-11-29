@@ -61,7 +61,7 @@ $designer_data = [
         "max_prefix"    => CARD_MAX_PREFIX,
         "upload_max"    => ini_get("upload_max_filesize"),
     ],
-    "csrf"     => card_csrf_token(),
+    "csrf"     => csrf_token(),
 ];
 
 $ff_page_title = $club_call;
@@ -166,7 +166,7 @@ require_once(__DIR__ . "/header.php");
             <div class="ff-panel" id="props-panel">
                 <h3 class="designer-h">Selected field</h3>
                 <p class="small mb-0" id="props-empty">Select a field on the card to edit it.</p>
-                <form id="props" class="d-none" autocomplete="off" onsubmit="return false">
+                <form id="props" class="d-none" autocomplete="off">
                     <p class="fw-semibold mb-2" id="prop-name"></p>
                     <label for="prop-prefix" class="form-label">Label before value</label>
                     <input type="text" id="prop-prefix" class="form-control form-control-sm mb-2"

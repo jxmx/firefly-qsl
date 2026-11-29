@@ -17,56 +17,62 @@ limitations under the License.
 
 include_once(__DIR__ . "/lib/include.php");
 
+/** The shipped example password; logins are refused while it is in use. */
+const FF_DEFAULT_PASSWORD = "SurfaceClutter";
+
+/** Failed logins allowed per client address in FF_LOGIN_WINDOW seconds. */
+const FF_LOGIN_MAX_FAILURES = 10;
+const FF_LOGIN_WINDOW = 15 * 60;
+
+/** Checks the submitted password against the configured hash or password. */
+function login_password_ok(string $password): bool {
+    global $club_password, $club_password_hash;
+    if (!empty($club_password_hash)) {
+        return password_verify($password, $club_password_hash);
+    }
+    return is_string($club_password) && $club_password !== ""
+        && hash_equals($club_password, $password);
+}
+
+/** True when no password is set up other than the shipped default. */
+function login_password_is_default(): bool {
+    global $club_password, $club_password_hash;
+    return empty($club_password_hash)
+        && (!is_string($club_password) || $club_password === "" || $club_password === FF_DEFAULT_PASSWORD);
+}
+
 $errmsg = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if( !isset($_POST["callsign"]) || !isset($_POST["password"]) ){
+    if( !isset($_POST["callsign"]) || !isset($_POST["password"])
+        || !is_string($_POST["callsign"]) || !is_string($_POST["password"]) ){
         http_error_response(400,"missing authentication attributes");
     }
 
-    if( $_POST["callsign"] === $club_call && $_POST["password"] === $club_password ){
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            $_SESSION = [];
-            if (ini_get('session.use_cookies')) {
-                $params = session_get_cookie_params();
-                setcookie(
-                    session_name(),
-                    '',
-                    [
-                        'expires'  => time() - 42000,
-                        'path'     => $params['path'],
-                        'domain'   => $params['domain'],
-                        'httponly' => $params['httponly'],
-                        'samesite' => $params['samesite'] ?? 'Strict'
-                    ]
-                );
-            }
-            session_destroy();
-        }
-
-        session_start();
+    if( rate_limit_count("login", FF_LOGIN_WINDOW) >= FF_LOGIN_MAX_FAILURES ){
+        http_response_code(429);
+        $errmsg = '<div class="alert alert-danger text-center">Too many failed logins. Wait 15 minutes and try again.</div>';
+    } elseif( login_password_is_default() ){
+        $errmsg = '<div class="alert alert-danger text-center">Logins are disabled until the default '
+            . 'password is changed in config.php.</div>';
+    } elseif( hash_equals($club_call, $_POST["callsign"]) && login_password_ok($_POST["password"]) ){
+        // Start a fresh session so no earlier session ID carries over.
+        $_SESSION = [];
         session_regenerate_id(true);
-        $_SESSION['callsign'] = $_POST["callsign"];
+        $_SESSION['callsign'] = $club_call;
         $_SESSION['authenticated'] = true;
+        $_SESSION['last_seen'] = time();
 
-        $next = $_POST['nextpage'] ?? 'index.php';
-        $next = urldecode($next);
-        if (!preg_match('#^/[A-Za-z0-9/_\-.?=&]*$#', $next)) {
-            $next = 'index.php';
-        }
+        $next = safe_local_path($_POST['nextpage'] ?? null) ?? 'index.php';
         http_redirect($next);
-        exit;
+    } else {
+        rate_limit_count("login", FF_LOGIN_WINDOW, true);
+        $errmsg = '<div class="alert alert-danger text-center">Invalid callsign and password</div>';
     }
-
-    $errmsg = <<<EOT
-        <div class="alert alert-danger text-center">Invalid callsign and password</div>
-    EOT;
 }
 
-$nextpage = "index.php";
-if( isset($_GET['nextpage'])){
-    $nextpage = $_GET['nextpage'];
-}
+// Only a path on this site is carried through to the form.
+$nextpage = safe_local_path($_GET['nextpage'] ?? $_POST['nextpage'] ?? null) ?? "index.php";
 
 // This is the page title in <head>>. It's followed by "| Firefly QSL"
 $ff_page_title = $club_call;
@@ -91,7 +97,7 @@ include_once("header.php");
                             <form name="loginbox" id="loginbox" method="post"
                                 autocomplete="off" novalidate>
                                 <input type="hidden" id="nextpage" name="nextpage"
-                                    value="<?php echo $nextpage; ?>">
+                                    value="<?php echo h($nextpage); ?>">
                                 <label for="callsign" class="form-label mt-2">Master Callsign</label>
                                 <input id="callsign" name="callsign" class="form-control mb-3"
                                     autocomplete="off" type="text">

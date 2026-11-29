@@ -15,22 +15,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path'     => '/',
-    'domain'   => '',
-    'httponly' => true,
-    'samesite' => 'Strict'
-]);
-
-ini_set('session.use_strict_mode', 1);
-ini_set('session.use_only_cookies', 1);
-ini_set('session.use_trans_sid', 0);
-
-session_start();
+require_once(__DIR__ . "/session.php");
+require_once(__DIR__ . "/funcs.php");
+ff_session_start();
+send_security_headers();
 
 require_once(__DIR__ . "/../config.php");
 require_once(__DIR__ . "/db.php");
-require_once(__DIR__ . "/funcs.php");
 require_once(__DIR__ . "/card.php");
 ?>

@@ -30,3 +30,14 @@ function validateQsoFetchForm(){
 	return true;
 }
 
+
+// The QSO selection form on qslfetch.php (attached here rather than with an
+// inline onsubmit so the Content-Security-Policy can block inline script).
+const qsoFetchForm = document.getElementById("qsofetch");
+if (qsoFetchForm) {
+	qsoFetchForm.addEventListener("submit", function (e) {
+		if (!validateQsoFetchForm()) {
+			e.preventDefault();
+		}
+	});
+}

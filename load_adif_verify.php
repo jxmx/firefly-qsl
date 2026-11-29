@@ -32,21 +32,26 @@ if( !is_callsign($_POST['csign']) ){
 	http_error_response(400, "invalid callsign format");
 }
 
-if(!isset($_POST["location"])){
+if(!isset($_POST["location"]) || !is_string($_POST["location"])){
 	http_error_response(400, "missing element location");
 }
 
 
-if( empty($_FILES['adiffile'] )){
-	http_error_response(401, "invalid ADIF payload");
+$upload = $_FILES['adiffile'] ?? null;
+if( !is_array($upload) || is_array($upload['error'])
+	|| $upload['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($upload['tmp_name']) ){
+	http_error_response(400, "invalid ADIF payload");
 }
 
 $csign = strtoupper(strcleaner($_POST['csign']));
 $location = strcleaner($_POST["location"]);
 
-// Sanitize file name to prevent directory traversal attacks
-$logs = adif_to_array($_FILES['adiffile']['tmp_name'], $csign, $location);
+$logs = adif_to_array($upload['tmp_name'], $csign, $location);
+if( !is_array($logs) ){
+	http_error_response(400, "the ADIF file could not be read");
+}
 $_SESSION['logs'] = $logs;
+$csrf = h(csrf_token());
 
 // ADIF needs a band or a frequency on every QSO; flag the ones with neither.
 $no_freqband = array_filter($logs, fn($l) => $l["band"] === "" && $l["freq"] === "");
@@ -89,7 +94,8 @@ include_once("header.php");
 <?php
 
 foreach($logs as $i => $log){
-	$trunc_comment = substr($log["comment"], 0, 20);
+	$trunc_comment = h(mb_substr($log["comment"], 0, 20));
+	$log = array_map('h', $log);
 	$row_class = isset($no_freqband[$i]) ? ' class="table-warning"' : '';
 	print <<<EOT
 		<tr{$row_class}>
@@ -108,7 +114,10 @@ foreach($logs as $i => $log){
 ?>
 				</tbody>
 			</table>
-			<a class="btn btn-primary mt-2 mb-3" href="load_adif_commit.php">Commit Log Records</a>
+			<form method="post" action="load_adif_commit.php">
+				<input type="hidden" name="csrf_token" value="<?= $csrf ?>">
+				<button type="submit" class="btn btn-primary mt-2 mb-3">Commit Log Records</button>
+			</form>
 		</div>
 	</div>
 </main>

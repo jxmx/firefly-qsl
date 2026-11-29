@@ -20,6 +20,10 @@ centre or right edge (per "align"); y is the top of the text.
     const ALIGN = { left: 0, center: 0.5, right: 1 };
 
     const $ = (id) => document.getElementById(id);
+
+    // The field properties form is never submitted; Enter just applies the edit.
+    $("props").addEventListener("submit", (e) => e.preventDefault());
+
     const stage = $("stage");
     const bg = $("stage-bg");
     const layer = $("stage-layer");

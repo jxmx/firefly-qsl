@@ -92,9 +92,14 @@ try {
 		'pass'		=> $DBPASS,
 		'dbname' 	=> $DBDB
 		]);
-} catch (RuntimeException $e) {
-    print("Database connection failed:\n");
-	print($e->getMessage());
- 	exit;
+} catch (PDOException | RuntimeException $e) {
+	// The details can include the server and user name, so they go to
+	// the server's error log rather than to the visitor.
+	error_log("Firefly QSL: database connection failed: " . $e->getMessage());
+	if (PHP_SAPI === 'cli') {
+		fwrite(STDERR, "Database connection failed: " . $e->getMessage() . "\n");
+		exit(1);
+	}
+	http_error_response(503, "the database is unavailable; please try again later");
 }
 ?>

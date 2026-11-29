@@ -1,0 +1,13 @@
+# Apache rules for Firefly QSL. nginx users: see "Web server hardening" in
+# README.md for the equivalent rules.
+
+Options -Indexes
+
+# Repository and setup files, log files, and the command-line loader are
+# not part of the website.
+<FilesMatch "(^\.|\.(sql|adi|adif|md|scss|map|bak|orig|swp|dist)$|^(config\.local\.php|qsladifloader-cli\.php|adif_parser\.php|LICENSE)$)">
+    Require all denied
+</FilesMatch>
+
+# Hidden directories such as .git
+RedirectMatch 404 "/\.(?!well-known/)"

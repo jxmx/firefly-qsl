@@ -49,7 +49,7 @@ include_once("header.php");
 					autocomplete="off" aria-describedby="csign-help" type="text">
 
 				<div class="alert alert-info mt-2">This callsign may be different from
-				configured callsign <?php echo $club_call; ?> such as a 1x1,
+				configured callsign <?php echo h($club_call); ?> such as a 1x1,
 				join operation, or even random individual callsigns. All available
 				callsigns will be listed on the front page.</div>
 
@@ -57,7 +57,7 @@ include_once("header.php");
 				<input id="adiffile" name="adiffile" class="form-control"
 					autocomplete="off" aria-describedby="adiffile-help" type="file">
 				<div id="adiffile-help" class="form-text"><span class="text-danger">Note: Max file size supported by server is
-					<?php print(ini_get("upload_max_filesize")) ?></span></div>
+					<?php print(h(ini_get("upload_max_filesize"))) ?></span></div>
 
 				<label for="location" class="form-label mt-2">QTH / Location</label>
 				<input id="location" name="location" class="form-control"

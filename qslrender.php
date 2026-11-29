@@ -18,8 +18,12 @@ limitations under the License.
 // This is the page title in <head>>. It's followed by "| Firefly QSL"
 require_once(__DIR__ . "/lib/include.php");
 
+/** Cards one client may render in FF_RENDER_WINDOW seconds. */
+const FF_RENDER_MAX = 30;
+const FF_RENDER_WINDOW = 10 * 60;
+
 # Sanitize the call variable against injection
-if( ! is_callsign($_POST["call"]) ){
+if( ! is_callsign($_POST["call"] ?? null) ){
 	http_error_response(400, "invalid callsign format");
 }
 $call = strtoupper(strcleaner($_POST["call"]));
@@ -77,17 +81,26 @@ if( count($rows) > $card['layout']['rows'] ){
 	http_error_response(400, sprintf("select no more than %d QSOs", $card['layout']['rows']));
 }
 
+// Drawing a card is the expensive step, so limit how often one client can.
+if( rate_limit_count("render", FF_RENDER_WINDOW, true) > FF_RENDER_MAX ){
+	header("Retry-After: " . FF_RENDER_WINDOW);
+	http_error_response(429, "too many cards requested; please wait a few minutes and try again");
+}
+
 try {
 	$image = card_render($card, $call, $rows);
 } catch(Exception $e){
-	http_error_response(500, "the QSL card could not be drawn: " . $e->getMessage());
+	error_log("Firefly QSL: card render failed: " . $e->getMessage());
+	http_error_response(500, "the QSL card could not be drawn; please let the station know");
 }
 
 $ff_page_title = $club_call;
-$ff_header_content = sprintf("<h2>%s QSLs</h2>", $club_name);
+$ff_header_content = sprintf("<h2>%s QSLs</h2>", h($club_name));
 
-$imgfile = sprintf("cards/%s.jpg", uniqid("$club_call-", true));
-$image->writeImage($imgfile);
+// The card goes to the browser inside the page rather than being saved on
+// the server, so requests cannot fill the disk with card images.
+$imgsrc = "data:image/jpeg;base64," . base64_encode($image->getImageBlob());
+$imgname = h(preg_replace('/[^A-Za-z0-9]+/', '_', "$club_call-$call") . ".jpg");
 
 require_once(__DIR__ . "/header.php");
 ?>
@@ -95,12 +108,12 @@ require_once(__DIR__ . "/header.php");
     <div class="container">
         <div class="row p-3">
             <div class="col text-center">
-                <a class="btn btn-secondary" role="button" href="<?php print $imgfile; ?>" download>Click Here to Download Image for Printing</a>
+                <a class="btn btn-secondary" role="button" href="<?php print $imgsrc; ?>" download="<?php print $imgname; ?>">Click Here to Download Image for Printing</a>
             </div>
         </div>
         <div class="row">
             <div class="col-12 text-center">
-                <img class="img-fluid qsl-img" src="<?php print $imgfile; ?>" alt="QSL Card Image">
+                <img class="img-fluid qsl-img" src="<?php print $imgsrc; ?>" alt="QSL Card Image">
             </div>
         </div>
     </div>

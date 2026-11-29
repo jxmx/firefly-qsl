@@ -33,14 +33,18 @@ class ADIF_Parser
 	
 	public function initialize() //this function locates the <EOH>
 	{
+		if(!is_string($this->data))
+		{
+			return false;
+		}
 		preg_match("/\<EOH\>/i", $this->data, $matches, PREG_OFFSET_CAPTURE);
-		$pos = $matches[0][1];
 
 		if(count($matches) < 1)
 		{
 			echo "Error: No <EOH> found in ADIF File; file is out-of-spec";
 			return false;
 		}
+		$pos = $matches[0][1];
 
 		if(count($matches) > 1){
 			echo"Error: Multiple <EOH> found in ADIF file; file is out-of-spec";
@@ -74,7 +78,7 @@ class ADIF_Parser
 				{
 					$this->i++;
 					//record the key
-					while($this->data[$this->i] < $pos && $this->data[$this->i] != ':')
+					while($this->i < $pos && $this->data[$this->i] != ':')
 					{
 						$tag = $tag.$this->data[$this->i];
 						$this->i++;
@@ -84,7 +88,7 @@ class ADIF_Parser
 					
 					//find out how long the value is
 					
-					while($this->data[$this->i] < $pos && $this->data[$this->i] != '>')
+					while($this->i < $pos && $this->data[$this->i] != '>')
 					{
 						$value_length = $value_length.$this->data[$this->i];
 						$this->i++;
@@ -137,7 +141,8 @@ class ADIF_Parser
 	public function record_to_array($record)
 	{
 		$return = array();
-		for($a = 0; $a < strlen($record); $a++)
+		$n = strlen($record);
+		for($a = 0; $a < $n; $a++)
 		{
 			if($record[$a] == '<') //find the start of the tag
 			{
@@ -146,26 +151,30 @@ class ADIF_Parser
 				$len_str = "";
 				$len = 0;
 				$a++; //go past the <
-				while($record[$a] != ':') //get the tag
+				while($a < $n && $record[$a] != ':') //get the tag
 				{
 					$tag_name = $tag_name.$record[$a]; //append this char to the tag name
 					$a++;
 				};
 				$a++; //iterate past the colon
-				while($record[$a] != '>' && $record[$a] != ':')
+				while($a < $n && $record[$a] != '>' && $record[$a] != ':')
 				{
 					$len_str = $len_str.$record[$a];
 					$a++;
 				};
-				if($record[$a] == ':')
+				if($a < $n && $record[$a] == ':')
 				{
-					while($record[$a] != '>')
+					while($a < $n && $record[$a] != '>')
 					{
 						$a++;
 					};
 				};
+				if($a >= $n)
+				{
+					break; //truncated tag at the end of the record
+				}
 				$len = (int)$len_str;
-				while($len > 0)
+				while($len > 0 && $a + 1 < $n)
 				{
 					$a++;
 					$value = $value.$record[$a];
@@ -174,7 +183,7 @@ class ADIF_Parser
 				$return[strtolower($tag_name)] = $value;
 			};
 			//skip comments
-			if($record[$a] == "#")
+			if($a < $n && $record[$a] == "#")
 			{
 				while($a < strlen($record))
 				{

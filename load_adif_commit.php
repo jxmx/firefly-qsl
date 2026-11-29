@@ -17,6 +17,7 @@ limitations under the License.
 
 include_once(__DIR__ . "/lib/include.php");
 require_login();
+require_csrf_post();
 
 // This is the page title in <head>>. It's followed by "| Firefly QSL"
 $ff_page_title = $club_call;
@@ -95,6 +96,9 @@ try{
 	$qry = "SELECT MAX(STR_TO_DATE(qsodate, '%Y-%m-%d')) as qd from qsos;";
 	$qso_ldate = $db->singleValResult($qry);
 
+	$qso_count = h($qso_count);
+	$qso_fdate = h($qso_fdate);
+	$qso_ldate = h($qso_ldate);
 	print <<<EOT
 		<div class="alert alert-info text-center mx-5 my-5">
 		<b>Current QSO Count:</b> {$qso_count}<br>
@@ -115,7 +119,7 @@ try{
 		<div class="alert alert-danger text-center mx-5 my-5">
 			<h2>Logs Insert Error</h2>
 		EOT;
-	print($e->getMessage());
+	print(h($e->getMessage()));
 	print <<<EOT
 		</div>
 		EOT;

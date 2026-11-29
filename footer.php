@@ -6,16 +6,7 @@
 				<a href="https://github.com/jxmx/firefly-qsl">GitHub</a></p>
 			</div>
 			<div class="col-6 text-end">
-			<p>This page load
-<?php
-if(random_int(1,4) > 3){
-	include("qslmaint.php");
-	print("ran");
-} else {
-	print("did not run");
-}
-?>
-			maintenance.</p>
+				&nbsp;
 			</div>
 		</div>
 	</div>

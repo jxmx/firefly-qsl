@@ -35,12 +35,17 @@ The following are the major changes in version 3:
 ## New Installation
 1. Download the [latest stable release](https://github.com/jxmx/firefly-qsl/releases/latest).
 2. Edit `config.php` and change the configuration parameters as necessary.
+    You must change the password: logins are refused while it is still the
+    shipped default. Settings can instead go in a `config.local.php` next to
+    it (see the end of `config.php`), which keeps passwords out of git.
 3. Copy or upload all of the files to your webserver directory or hosting account.
-4. Ensure the `cards` and `templates` subdirectories are writable by the
+4. Ensure the `templates` subdirectory is writable by the
 webserver. If this is being installed in a hosting provider than this is
 likely the default.
 5. Create the MySQL database as needed and load the `qsl.sql` into your MySQL server
-6. Check the install with `check_install.php `.
+6. Check the install with `php check_install.php` on the server. To use it
+    from a browser before you can log in, set `$install_check_enabled = true`
+    in `config.php` and set it back to `false` when you are done.
 7. Log in and open **Card Designer** from the menu to upload your QSL card
 and lay it out (see below). If you don't have card artwork yet, use the
 example cards in `examples/` to try things out.
@@ -55,7 +60,7 @@ example cards in `examples/` to try things out.
 
 4. It is recommended to delete the existing website files and upload fresh ones from
     the latest release rather than try to hand-deleve the changes.
-5. Ensure the `cards` and `templates` subdirectories are writable by the
+5. Ensure the `templates` subdirectory is writable by the
     webserver. If this is being installed in a hosting provider than this is
     likely the default.
 
@@ -63,7 +68,7 @@ example cards in `examples/` to try things out.
     changes to the qsos table, adds the card_layouts table, and deletes other
     now-unused tables.
 
-7. Check the install with `check_install.php `.
+7. Check the install with `php check_install.php` (see New Installation).
 
 8. Log in, open **Card Designer** from the menu, upload your card image, and
     place the fields to match your old configuration.
@@ -75,8 +80,39 @@ putting the base files in a subdirectory `/qsl` resultes in the URL
 includes, configs, images, etc. are all relative paths so the application
 should be installable virtually anywhere.
 
-The `qslmaint.php` script is run randomly on an index.php page with a 1 in 4
-randomized chance by default of deleting old generated cards.
+Cards are sent straight to the browser and are not saved on the server.
+Installs upgraded from an earlier version can delete the old `cards/`
+directory and `qslmaint.php`.
+
+## Security
+Firefly QSL is meant to face the public internet. Some points to know:
+
+* **Use HTTPS.** Redirect plain HTTP to HTTPS in the web server. The login
+  cookie is marked Secure, and HSTS is sent, whenever a page is served over
+  HTTPS.
+* **Password.** A strong password is the only thing protecting the loader.
+  Rather than storing the password itself, you can set `$club_password_hash`
+  (the comment in `config.php` shows how to make one). After 10 failed logins
+  from one address, that address must wait 15 minutes. A login ends after
+  2 hours without activity.
+* **Rate limits** for logins and card rendering are kept per client address
+  in the system temp directory. Behind a reverse proxy every visitor shares
+  the proxy's address, so the limits apply to all of them together.
+* **Web server hardening.** The included `.htaccess` files (Apache) block
+  `.git` and other hidden files, `lib/`, the SQL, Markdown and ADIF files, and
+  the command-line loader, and stop anything but images being served from
+  `templates/`. They need `AllowOverride All` (or at least
+  `Options`, `AuthConfig` and `FileInfo`). On nginx, add the equivalent to the
+  site's `server` block:
+
+  ```nginx
+  location ~ /\.(?!well-known/)                                { deny all; }
+  location ~ ^/(.*/)?lib/                                      { deny all; }
+  location ~ \.(sql|adi|adif|md|scss|map|bak|orig|swp|dist)$  { deny all; }
+  location ~ (config\.local|qsladifloader-cli|adif_parser)\.php$ { deny all; }
+  location ~ ^/(.*/)?templates/.*\.(?!(jpe?g|png|webp)$)[^/]+$ { deny all; }
+  ```
+* Don't keep log files in the web directory. Upload them through the loader.
 
 # Using Firefly QSL
 For those uploading ADIFs, all the ham needs is the
