@@ -19,9 +19,15 @@ require_login();
 
 header("Content-Type: text/plain; charset=utf-8");
 
-printf("<ADIF_VERS:%d>%s <PROGRAMID:%d>%s <PROGRAMVERSION:%d>%s> <eoh>\n",
-	strlen("2.2.7"), "2.2.7", strlen("SmoothQSL ADIF Export"), "SmoothQSL ADIF Export",
-	strlen("1.0"), "1.0");
+$adif_ver = "3.1.8";
+$program_id = "Firefly QSL";
+$program_version = "3.0";
+
+// ADIF treats a file starting with "<" as headerless, so lead with text.
+printf("%s ADIF export\n", $program_id);
+printf("<ADIF_VER:%d>%s <PROGRAMID:%d>%s <PROGRAMVERSION:%d>%s <EOH>\n\n",
+	strlen($adif_ver), $adif_ver, strlen($program_id), $program_id,
+	strlen($program_version), $program_version);
 
 $qry = "SELECT * FROM qsos";
 $stmt = $db->pdo()->prepare($qry);
@@ -43,8 +49,6 @@ foreach($rows as $row){
 	printf("<QSO_DATE:%d>%s ", strlen($qdate), $qdate);
 	$qtime = str_replace(":", "", $row["timeon"]);
 	printf("<TIME_ON:%d>%s ", strlen($qtime), $qtime);
-	printf("<PROGRAMID:%d>%s ", strlen("SmoothQSL ADIF Export"), "SmoothQSL ADIF Export");
-	printf("<PROGRAMVERSION:%d>%s ", strlen("1.0"), "1.0");
 	print "<EOR>\n\n";
 }
 
