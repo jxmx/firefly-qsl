@@ -47,6 +47,10 @@ $location = strcleaner($_POST["location"]);
 // Sanitize file name to prevent directory traversal attacks
 $logs = adif_to_array($_FILES['adiffile']['tmp_name'], $csign, $location);
 $_SESSION['logs'] = $logs;
+
+// ADIF needs a band or a frequency on every QSO; flag the ones with neither.
+$no_freqband = array_filter($logs, fn($l) => $l["band"] === "" && $l["freq"] === "");
+
 include_once("header.php");
 ?>
 <main>
@@ -60,6 +64,13 @@ include_once("header.php");
 			re-upload.<br>
 			<b><i>Please note that this tool does not deduplicate QSOs
 			so please make sure not to upload any duplicates.</i></b></p>
+<?php if(count($no_freqband) > 0): ?>
+			<div class="alert alert-warning" role="alert">
+				<b><?= count($no_freqband) ?> QSO(s) have neither a band nor a frequency.</b>
+				They will still be loaded, but their QSL cards and ADIF export
+				will have no band or frequency. They are marked below.
+			</div>
+<?php endif; ?>
 			<table class="table table-sm table-striped table-hover">
 				<thead>
 					<tr>
@@ -77,10 +88,11 @@ include_once("header.php");
 			<tbody>
 <?php
 
-foreach($logs as $log){
+foreach($logs as $i => $log){
 	$trunc_comment = substr($log["comment"], 0, 20);
+	$row_class = isset($no_freqband[$i]) ? ' class="table-warning"' : '';
 	print <<<EOT
-		<tr>
+		<tr{$row_class}>
 			<td class="pw-mono">{$log["date"]}</td>
 			<td class="pw-mono">{$log["time"]}</td>
 			<td class="pw-mono">{$log["call"]}</td>

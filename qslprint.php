@@ -2,27 +2,13 @@
 $row = $rows[0];
 if($qsl_qso_verbose_rec){
 
-	$freqband = "";
-	if(strlen($row['freq'] > 0)){
-		$freqband = sprintf("%.03f", $row['freq']);
-	} else {
-		$freqband = $row['band'];
-	}
+	$freqband = qso_freqband($row);
 
-	$rst = "";
-	if(is_int(strlen($row['rstrcvd']))){
-		$rst = $row['rstrcvd'];
-	} else {
-		if(strcmp($row['mode'], "CW") or strcmp($row['mode'], "cw")){
-			$rst = "599";
-		} else {
-			$rst = "59";
-		}
-	}
+	$rst = qso_rst($row);
 
 
-	$qstring = sprintf("%s %sZ  Freq: %sMhz  RST: %s  Mode: %s",
-		$row['qsodate'], $row['timeon'], $freqband, $rst, $row['mode']);
+	$qstring = sprintf("%s %sZ  %s  RST: %s  Mode: %s",
+		$row['qsodate'], $row['timeon'], qso_freqband_label($row), $rst, $row['mode']);
 	if($qsl_qso_print_operator){
 		$qstring .= sprintf("  Oper: %s", $row['operator']);
 	}
@@ -36,24 +22,10 @@ if($qsl_qso_verbose_rec){
 	$draw->annotation($qsl_horiz_offset, $qsl_vert_offset, $row['qsodate']);
 	$draw->annotation($qsl_horiz_offset + $qsl_horiz_timeon_offset, $qsl_vert_offset, $row['timeon'] . "Z");
 
-	$freqband = "";
-	if(strlen($row['freq'] > 0)){
-		$freqband = sprintf("%.03f", $row['freq']);
-	} else {
-		$freqband = $row['band'];
-	}
+	$freqband = qso_freqband($row);
 	$draw->annotation($qsl_horiz_offset + $qsl_horiz_band_offset, $qsl_vert_offset, $freqband);
 
-	$rst = "";
-	if(is_int(strlen($row['rstrcvd']))){
-		$rst = $row['rstrcvd'];
-	} else {
-		if(strcmp($row['mode'], "CW") or strcmp($row['mode'], "cw")){
-			$rst = "599";
-		} else {
-			$rst = "59";
-		}
-	}
+	$rst = qso_rst($row);
 
 	$draw->annotation($qsl_horiz_offset + $qsl_horiz_rst_offset, $qsl_vert_offset, $rst);
 	$draw->annotation($qsl_horiz_offset + $qsl_horiz_mode_offset, $qsl_vert_offset, $row['mode']);
@@ -63,7 +35,7 @@ if($qsl_qso_verbose_rec){
 	}
 
 	if($qsl_qso_print_opercounty){
-		$draw->annotation($qsl_horiz_offset + $qsl_horiz_county_offset, $qsl_vert_offset, $row['county']);
+		$draw->annotation($qsl_horiz_offset + $qsl_horiz_county_offset, $qsl_vert_offset, $row['location']);
 	}
 }
 
