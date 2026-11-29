@@ -11,6 +11,12 @@ in sync and supports light, dark, and auto (follow the system setting).
     const root = document.documentElement;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const modes = ["light", "dark", "auto"];
+
+    // Shown in a frame on another site (e.g. a QRZ.com page): the CSS hides
+    // the station's menu, whose pages cannot be shown in a frame.
+    let framed = true;
+    try { framed = window.self !== window.top; } catch (e) {}
+    if (framed) root.dataset.ffEmbedded = "true";
     let preference = "auto";
 
     try { preference = localStorage.getItem(key) || "auto"; } catch (e) {}

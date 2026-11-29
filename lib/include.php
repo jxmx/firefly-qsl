@@ -18,9 +18,12 @@ limitations under the License.
 require_once(__DIR__ . "/session.php");
 require_once(__DIR__ . "/funcs.php");
 ff_session_start();
-send_security_headers();
 
 require_once(__DIR__ . "/../config.php");
+// A page that may be embedded in another site defines FF_EMBEDDABLE as
+// true before including this file. The headers need $embed_allowed_sites
+// from config.php, so they are sent after it is loaded.
+send_security_headers(defined("FF_EMBEDDABLE") && FF_EMBEDDABLE === true);
 require_once(__DIR__ . "/db.php");
 require_once(__DIR__ . "/card.php");
 ?>

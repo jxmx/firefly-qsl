@@ -142,16 +142,45 @@ function require_csrf_post(): void {
     }
 }
 
-/** Security headers sent with every web response. */
-function send_security_headers(): void {
+/**
+ * The CSP frame-ancestors sources for the public pages, from
+ * $embed_allowed_sites in config.php: "*" (any site), or a list of sites
+ * separated by spaces or commas, such as "https://www.qrz.com
+ * https://*.example.org". Entries that are not a site are ignored. An empty
+ * setting, or one with no valid entries, allows no other site to embed them.
+ */
+function embed_frame_ancestors($setting): string {
+    $sources = [];
+    foreach (preg_split('/[\s,]+/', is_string($setting) ? $setting : "", -1, PREG_SPLIT_NO_EMPTY) as $s) {
+        if ($s === "*" || preg_match('#^(https?://)?(\*\.)?[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*(:[0-9]{1,5})?$#', $s)) {
+            $sources[] = $s;
+        }
+    }
+    if (in_array("*", $sources, true)) {
+        return "*";
+    }
+    return $sources ? "'self' " . implode(" ", array_unique($sources)) : "'self'";
+}
+
+/**
+ * Security headers sent with every web response. Only the public pages
+ * people use to get their QSL ($embeddable) may be shown in a frame on
+ * another site, and only on the sites in $embed_allowed_sites; the pages
+ * for the station never may.
+ */
+function send_security_headers(bool $embeddable = false): void {
+    global $embed_allowed_sites;
     if (PHP_SAPI === 'cli' || headers_sent()) {
         return;
     }
+    $ancestors = $embeddable ? embed_frame_ancestors($embed_allowed_sites ?? "*") : "'none'";
     header("Content-Security-Policy: default-src 'self'; script-src 'self'; "
         . "style-src 'self'; img-src 'self' data: blob:; font-src 'self'; "
         . "connect-src 'self'; object-src 'none'; base-uri 'self'; "
-        . "form-action 'self'; frame-ancestors 'none'");
-    header("X-Frame-Options: DENY");
+        . "form-action 'self'; frame-ancestors {$ancestors}");
+    if (!$embeddable) {
+        header("X-Frame-Options: DENY");
+    }
     header("X-Content-Type-Options: nosniff");
     header("Referrer-Policy: same-origin");
     if (is_https()) {
