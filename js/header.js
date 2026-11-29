@@ -1,20 +1,46 @@
-window.addEventListener("load", async function(){
-    // Restore saved theme on load
-    const saved = localStorage.getItem("theme");
-    if (saved) {
-        document.documentElement.setAttribute("data-theme", saved);
-        document.documentElement.setAttribute("data-bs-theme", saved);
+/*
+Copyright 2017-2026 Jason D. McCormick
+Licensed under the Apache 2.0 License - http://www.apache.org/licenses/LICENSE-2.0
+
+Theme manager (Packet Warriors Carbon & Signal). Loaded in <head> so the
+theme is applied before first paint. Keeps data-pw-theme and data-bs-theme
+in sync and supports light, dark, and auto (follow the system setting).
+*/
+(() => {
+    const key = "theme";
+    const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const modes = ["light", "dark", "auto"];
+    let preference = "auto";
+
+    try { preference = localStorage.getItem(key) || "auto"; } catch (e) {}
+    if (!modes.includes(preference)) preference = "auto";
+
+    function apply() {
+        const mode = preference === "auto" ? (media.matches ? "dark" : "light") : preference;
+        root.dataset.pwTheme = mode;
+        root.dataset.bsTheme = mode;
+        document.querySelectorAll("[data-theme-choice]").forEach((el) => {
+            const active = el.dataset.themeChoice === preference;
+            el.classList.toggle("active", active);
+            el.setAttribute("aria-pressed", active ? "true" : "false");
+        });
     }
 
-    document.getElementById("theme-light").addEventListener("click", () => {
-        document.documentElement.setAttribute("data-theme", "light");
-        document.documentElement.setAttribute("data-bs-theme", "light");
-        localStorage.setItem("theme", "light");
-    });
+    function set(mode) {
+        if (!modes.includes(mode)) return;
+        preference = mode;
+        try { localStorage.setItem(key, mode); } catch (e) {}
+        apply();
+    }
 
-    document.getElementById("theme-dark").addEventListener("click", () => {
-        document.documentElement.setAttribute("data-theme", "dark");
-        document.documentElement.setAttribute("data-bs-theme", "dark");
-        localStorage.setItem("theme", "dark");
+    media.addEventListener("change", apply);
+    apply();
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll("[data-theme-choice]").forEach((el) => {
+            el.addEventListener("click", () => set(el.dataset.themeChoice));
+        });
+        apply();
     });
-});
+})();

@@ -1,10 +1,9 @@
-<footer class="footer mt-auto py-1 ff-footer">
+<footer class="ff-footer py-2">
 	<div class="container">
-		<div class="row d-flex ff-footerbar p-2">
+		<div class="row ff-footerbar">
 			<div class="col-6">
-				<i>Powered by Firefly QSL (formerly SmoothQSL)<br>by Jason McCormick N8EI -
-				<a href="https://github.com/jxmx/smooth-qsl" tabindex="-1">GitHub</a>
-				</i>
+				<p>Powered by Firefly QSL (formerly SmoothQSL)<br>by Jason McCormick <span class="pw-mono">N8EI</span> &middot;
+				<a href="https://github.com/jxmx/smooth-qsl">GitHub</a></p>
 			</div>
 			<div class="col-6 text-end">
 			<p>This page load

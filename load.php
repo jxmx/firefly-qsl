@@ -34,7 +34,7 @@ include_once("header.php");
 <div class="container px-4">
 	<div class="row mt-2 gx-5">
 		<div class="col-8 d-flex">
-			<div class="p-3 shadow rounded-3 flex-fill">
+			<div class="ff-panel flex-fill">
 				<div class="alert alert-secondary">Enter the operation callsign, select your ADIF file for
 				uploading, enter the location, and then click the upload
 				button. The loader supports ADIF 2.0 and the ADIF v3.0
@@ -56,7 +56,7 @@ include_once("header.php");
 				<label for="adiffile" class="form-label mt-2">ADIF File</label>
 				<input id="adiffile" name="adiffile" class="form-control"
 					autocomplete="off" aria-describedby="adiffile-help" type="file">
-				<div id="adiffile-help" class="form-text"><span style="color:red">Note: Max file size supported by server is
+				<div id="adiffile-help" class="form-text"><span class="text-danger">Note: Max file size supported by server is
 					<?php print(ini_get("upload_max_filesize")) ?></span></div>
 
 				<label for="location" class="form-label mt-2">QTH / Location</label>
@@ -71,7 +71,7 @@ include_once("header.php");
 		</div>
 
 		<div class="col-4">
-			<div class="p-3 shadow rounded-3">
+			<div class="ff-panel">
 				<div class="alert alert-warning">
 					<p><strong>Note about ADIF Exports:</strong> This system may not work
 					with ADIF files from logging software that allows you to choose
