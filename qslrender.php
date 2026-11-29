@@ -53,81 +53,41 @@ if (empty($q_ids)) {
 
 // Build placeholders for prepared statement
 $q_ids_list = implode(',', array_fill(0, count($q_ids), '?'));
-$qry = "SELECT * FROM qsos WHERE qsoid IN ($q_ids_list) ORDER BY qsodate,timeon ASC";
-$qry_params = $q_ids;
+// Only QSOs made with this callsign may be printed on its card.
+$qry = "SELECT * FROM qsos WHERE callsign = ? AND qsoid IN ($q_ids_list) ORDER BY qsodate,timeon ASC";
+$qry_params = array_merge([$call], $q_ids);
 
 $stmt = $db->pdo()->prepare($qry);
 $stmt->execute($qry_params);
 $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-if( count($rows) == 0){
-	http_error_response(400, "mull results from bad POST");
+if( count($rows) == 0 || count($rows) != count(array_unique($q_ids)) ){
+	http_error_response(400, "the selected QSOs were not found for this callsign");
 }
 
-// Vary the draw context based on single or multi-qsos
-$qsl_context = 1;
-$qsl_context_template = $qsl_template;
-$qsl_context_gravity = $qsl_callsign_center_gravity;
-if( count($rows) > 1){
-    $qsl_context = 2;
-    $qsl_context_template = $qsl_template_multi;
-    $qsl_context_gravity = $qsl_callsign_center_gravity_multi;
+// One QSO prints on the single-QSO card, several on the multi-QSO card.
+// Both are designed in the Card Designer (designer.php).
+$card = card_load($db, count($rows) > 1 ? "multi" : "single");
+if( $card === null ){
+	http_error_response(400, count($rows) > 1
+		? "multi-QSO cards are not available; select one QSO"
+		: "the QSL card has not been set up yet");
+}
+if( count($rows) > $card['layout']['rows'] ){
+	http_error_response(400, sprintf("select no more than %d QSOs", $card['layout']['rows']));
 }
 
-// All the common rendering options
-
-# Initialize the ImageMagick item
-$image = new Imagick($qsl_context_template);
-$image->setImageFormat('pdf');
-
-# Draw the Callsign
-$draw = new ImagickDraw();
-$color = new ImagickPixel($qsl_c_font_color);
-$draw->setFont($qsl_c_font);
-$draw->setFontSize($qsl_c_font_size);
-$draw->setFillColor($color);
-$draw->setStrokeAntialias($qsl_c_font_aa);
-$draw->setTextAntialias($qsl_c_font_aa);
-if($qsl_context_gravity){
-	$image->setGravity(imagick::GRAVITY_CENTER);
-}
-
-if( $qsl_context == 2){
-    $draw->annotation($qsl_callsign_horiz_offset_multi, $qsl_callsign_vert_offset_multi, $call);
-} else {
-    $draw->annotation($qsl_callsign_horiz_offset, $qsl_callsign_vert_offset, $call);
-}
-
-$image->drawImage($draw);
-
-if($qsl_context_gravity){
-	$image->setGravity(imagick::GRAVITY_NORTHWEST);
-}
-
-# Draw the QSO(s)
-$draw = new ImagickDraw();
-$color = new ImagickPixel($qsl_font_color);
-$draw->setFont($qsl_font);
-$draw->setFontSize($qsl_font_size);
-$draw->setFillColor($color);
-$draw->setStrokeAntialias($qsl_font_aa);
-$draw->setTextAntialias($qsl_font_aa);
-
-if($qsl_qso_center_gravity_multi){
-	$image->setGravity(imagick::GRAVITY_CENTER);
-}
-
-if( $qsl_context == 2){
-    include("qslprintmulti.php");
-} else {
-    include("qslprint.php");
+try {
+	$image = card_render($card, $call, $rows);
+} catch(Exception $e){
+	http_error_response(500, "the QSL card could not be drawn: " . $e->getMessage());
 }
 
 $ff_page_title = $club_call;
 $ff_header_content = sprintf("<h2>%s QSLs</h2>", $club_name);
 
 $imgfile = sprintf("cards/%s.jpg", uniqid("$club_call-", true));
-$image->writeImages($imgfile, true);
+$image->writeImage($imgfile);
 
 require_once(__DIR__ . "/header.php");
 ?>

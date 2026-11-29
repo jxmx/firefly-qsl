@@ -45,26 +45,37 @@ function check_install(){
         return;
     }
 
-    $files = [ $qsl_template, $qsl_template_multi ];
-    foreach($files as $f){
-        if (!file_exists($f)) {
-            echo "<li>Missing QSL card template file $f... stopping.</li>";
-            return;
-        } elseif (!is_readable($qsl_template)) {
-            echo "<li>Unreadable QSL card template file $f (check file perms)... stopping.</li>";
-            return;
+    try{
+        $db->pdo()->query("SELECT COUNT(*) FROM card_layouts");
+        print("<li>Table card_layouts exists</li>");
+    } catch(Exception $e){
+        print("<li>Table card_layouts is missing; load it from qsl.sql... stopping.</li>");
+        return;
+    }
+
+    foreach([ "cards", "templates" ] as $dir){
+        $test = __DIR__ . "/{$dir}/._write_test_" . uniqid();
+        if (@file_put_contents($test, 'ok') !== false) {
+            unlink($test);
+            echo "<li>Directory ./{$dir} is writable</li>";
         } else {
-            echo "<li>QSL card template file $f is good</li>";
+            echo "<li>Directory ./{$dir} is NOT writable... stopping.</li>";
+            return;
         }
     }
 
-    $test = __DIR__ . '/cards/._write_test_'.uniqid();
-    if (@file_put_contents($test, 'ok') !== false) {
-        unlink($test);
-        echo "<li>Directory ./cards is writable</li>";
-    } else {
-        echo "<li>Directory ./cards is NOT writable... stopping.</li>";
-        return;
+    foreach([ "single" => "Single-QSO", "multi" => "Multi-QSO" ] as $context => $label){
+        $card = card_load($db, $context);
+        if ($card === null) {
+            echo $context === "single"
+                ? "<li>No {$label} card is set up yet. Log in and use the Card Designer.</li>"
+                : "<li>No {$label} card is set up; cards will hold one QSO each.</li>";
+        } elseif (card_template_size($card["template"]) === null) {
+            echo "<li>The {$label} card image {$card["template"]} is missing or unreadable. " .
+                "Upload it again in the Card Designer.</li>";
+        } else {
+            echo "<li>{$label} card is set up</li>";
+        }
     }
     print("</ul><hr>");
 

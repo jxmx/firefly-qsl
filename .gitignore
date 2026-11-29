@@ -1,0 +1,5 @@
+# Files the web server writes at runtime
+cards/*
+!cards/.placeholder
+templates/*
+!templates/.placeholder

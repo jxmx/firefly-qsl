@@ -19,6 +19,9 @@ The following are the major changes in version 3:
 * Refactoring the UI to be fully responsive
 * Dark mode
 * Configuration file has changed from `qslconf.php` to `config.php`
+* New web-based Card Designer: upload the QSL card image and drag the
+    callsign and QSO fields into place. This replaces all of the `$qsl_*`
+    card layout settings that used to be in the configuration file
 
 
 # Installation
@@ -33,27 +36,37 @@ The following are the major changes in version 3:
 1. Download the [latest stable release](https://github.com/jxmx/firefly-qsl/releases/latest).
 2. Edit `config.php` and change the configuration parameters as necessary.
 3. Copy or upload all of the files to your webserver directory or hosting account.
-4. Ensure the `cards` subdirectory is writable by the webserver. If this is
-being installed in a hosting provider than this is likely the default.
+4. Ensure the `cards` and `templates` subdirectories are writable by the
+webserver. If this is being installed in a hosting provider than this is
+likely the default.
 5. Create the MySQL database as needed and load the `qsl.sql` into your MySQL server
 6. Check the install with `check_install.php `.
+7. Log in and open **Card Designer** from the menu to upload your QSL card
+and lay it out (see below). If you don't have card artwork yet, use the
+example cards in `examples/` to try things out.
 
 ## Upgrading from 2.x to 3
 1. Backup your existing data and database
 2. Download the [latest stable release](https://github.com/jxmx/firefly-qsl/releases/latest).
 3. Edit the new `config.php` and merge the configuration from the old `qsoconfig.php`
-    into the new file. The only material change is `$qsl_load_key` has been replaced
-    with `$club_password`.
+    into the new file. `$qsl_load_key` has been replaced with `$club_password`,
+    and the QSL card settings (`$qsl_template`, fonts, offsets, etc.) are gone:
+    the card is now laid out in the Card Designer (step 8).
 
 4. It is recommended to delete the existing website files and upload fresh ones from
     the latest release rather than try to hand-deleve the changes.
-5. Ensure the `cards` subdirectory is writable by the webserver. If this is
-    being installed in a hosting provider than this is likely the default.
+5. Ensure the `cards` and `templates` subdirectories are writable by the
+    webserver. If this is being installed in a hosting provider than this is
+    likely the default.
 
 6. Source the contents of `upgrade_2_to_3.sql` into the database. This makes
-    changes to the qsos table and deletes other now-unused tables.
+    changes to the qsos table, adds the card_layouts table, and deletes other
+    now-unused tables.
 
 7. Check the install with `check_install.php `.
+
+8. Log in, open **Card Designer** from the menu, upload your card image, and
+    place the fields to match your old configuration.
 
 ## Basic Coniderations
 The application is designed to have simple, user-friendly URLs. For example,
@@ -91,20 +104,60 @@ The QSL retrieval process is straight forward:
 4. Requests the print
 5. QSL card is displayed. Save or print as desired.
 
-# Printing QSOs on the template
-Firefly QSL uses ImageMagick to "draw" text on top of the QSL template
-file. `config.php` contains a series of positioning configuration directives
-that details how the QSL records are printed on the card. This allows for
-maximum flexibility in designing a card in regards to layout and size. However
-keep the following in mind:
+# Designing the QSL card
+Firefly QSL uses ImageMagick to draw text on top of your QSL card image.
+The card is set up in the web interface: log in with the club callsign and
+password, then choose **Card Designer** from the menu.
 
-* The callsign for the QSO is printed once and is independent
-of the other QSO information.
-* The QSO record is always printed as a line of information with
-relative or absolute offsets moving from the left to the page.
-* The fields are in the order DATE, TIME, FREQ, RST, MODE, OPERATOR, COUNTY
-* Multiline fields are printed one after another ordered
-by DATE, TIME in ascending order
+## Example cards
+The `examples/` directory has a sample card design for the fictional
+station Q1ABC (Questionable ARC) that you can use to test an installation
+or learn the designer before your own artwork is ready:
+
+| File | Use |
+|------|-----|
+| `q1abc-single-template.jpg` | Blank single-QSO card: upload this on the **Single-QSO card** tab |
+| `q1abc-multi-template.jpg` | Blank multi-QSO card with four QSO rows: upload this on the **Multi-QSO card** tab |
+| `q1abc-single-example.jpg` | What the single-QSO card looks like filled in |
+| `q1abc-multi-example.jpg` | What the multi-QSO card looks like filled in |
+
+Upload a template, drag the fields onto the blank spaces (use the
+`-example` image as a guide), then click **Preview card** to compare. Both
+cards are 1800 × 1200 pixels (6 × 4 inches at 300 DPI), which is a good
+size for your own artwork too.
+
+## Using the designer
+
+1. Upload the card image (JPEG, PNG or WebP). Use the full-resolution
+   artwork you want people to print; the server's upload size limit is
+   shown on the page and comes from PHP's `upload_max_filesize` and
+   `post_max_size` settings.
+2. Drag fields from the **Fields** list onto the card: the worked callsign,
+   date, time, frequency or band, mode, RST, operator, station, QTH,
+   comment, or a "full QSO line" that prints everything in one line.
+3. Drag each field into place. Select a field to set its font, size, color,
+   alignment, and an optional label printed before the value (for example
+   `RST: `). Arrow keys nudge the selected field.
+4. Click **Preview card** to see the card with sample QSOs, then
+   **Save layout**.
+
+The text you drag around in the designer is drawn by the server with the
+same fonts and code used for the real cards, so what you see is what
+prints. The font list is every font ImageMagick has installed on the
+server (`check_install.php` lists them too).
+
+There are two cards:
+
+* **Single-QSO card** is used when someone prints one QSO. It must be set
+  up before anyone can print cards.
+* **Multi-QSO card** is optional. When it is set up, people can put several
+  QSOs on one certificate. Set **Max QSOs** and **Row spacing**, then place
+  the first QSO's fields; faded copies show where the other rows will print.
+  **Copy single-QSO design** starts from the single card. Without a
+  multi-QSO card, each card holds one QSO.
+
+If you replace the image with one of a different size, the existing layout
+is scaled to match.
 
 # Embedding Firefly QSL in another Site
 It is possible to embed Firefly QSL in another site via an `<iframe>`
