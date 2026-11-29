@@ -21,8 +21,12 @@ $club_call = "Q1ABC";
 # club name
 $club_name = "Questionable ARC";
 
-# password for the username "club call"
+# Password for the username "club call". Logins are refused while this is
+# still the shipped default, so change it. Better still, leave it empty and
+# set $club_password_hash instead, so the password itself is not stored:
+#   php -r 'echo password_hash("your password", PASSWORD_DEFAULT), "\n";'
 $club_password = "SurfaceClutter";
+$club_password_hash = "";
 
 # MySQL Server (most likely "localhost")
 $db_server = "localhost";
@@ -44,5 +48,13 @@ $db_pass = "fireflyqsl";
 $qsl_page_note = '<p><strong>Notes on QSLs:</strong></p><p>For paper QSL, please QSL via our manager
 Q1XYZ. SASE is appreciated but not required.</p><p>Electronic logs available from LoTW.</p>';
 
+# Set to true while installing to let check_install.php run without logging
+# in, then set it back to false. It shows server details to anyone.
+$install_check_enabled = false;
 
-
+# Settings in config.local.php, if it exists, override the ones above. Git
+# ignores that file, so passwords kept there stay out of the repository and
+# survive upgrades.
+if (is_file(__DIR__ . "/config.local.php")) {
+    require __DIR__ . "/config.local.php";
+}

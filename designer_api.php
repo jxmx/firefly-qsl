@@ -99,7 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     api_error(405, "method not allowed");
 }
 
-if (!hash_equals(card_csrf_token(), (string)($_SERVER["HTTP_X_CSRF_TOKEN"] ?? ""))) {
+if (!csrf_valid($_SERVER["HTTP_X_CSRF_TOKEN"] ?? null)) {
     api_error(403, "the page is out of date; reload it and try again");
 }
 

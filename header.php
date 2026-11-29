@@ -3,7 +3,7 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title><?php print($ff_page_title); ?> | Firefly QSL</title>
+	<title><?php print(h($ff_page_title)); ?> | Firefly QSL</title>
 	<script src="js/header.js"></script>
 	<link href="css/bootstrap.min.css" rel="stylesheet">
 	<link href="css/bootstrap-icons-1.13.1/bootstrap-icons.min.css" rel="stylesheet">

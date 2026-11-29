@@ -1,4 +1,28 @@
 <?php
+/*
+Installation check. It shows server details, so it only runs from the
+command line ("php check_install.php"), for a logged-in user, or while
+$install_check_enabled is true in config.php.
+*/
+
+if (PHP_SAPI !== 'cli') {
+    require_once(__DIR__ . "/lib/session.php");
+    ff_session_start();
+    $install_check_enabled = false;
+    // Parse errors in config.php are reported by check_install() below.
+    try {
+        require(__DIR__ . "/config.php");
+    } catch (ParseError $e) {
+    }
+    if ($install_check_enabled !== true && ($_SESSION['authenticated'] ?? false) !== true) {
+        http_response_code(403);
+        header("Content-Type: text/plain; charset=utf-8");
+        print("403 The installation check is turned off. Log in first, run "
+            . "\"php check_install.php\" on the server, or set "
+            . "\$install_check_enabled = true in config.php while installing.");
+        exit;
+    }
+}
 
 function is_module_installed($module){
     if(extension_loaded($module)){
@@ -9,6 +33,10 @@ function is_module_installed($module){
 }
 
 function check_install(){
+    // config.php may already have been loaded (for the access check above),
+    // in which case require_once skips it; its settings are globals.
+    global $club_call, $club_name, $club_password, $club_password_hash,
+        $db_server, $db_db, $db_user, $db_pass, $qsl_page_note, $db;
     print("<h4>Testing PHP Modules</h4>");
     print("<ul>");
     $reqd_modules = [ "PDO" , "pdo_mysql" , "imagick",
@@ -22,10 +50,10 @@ function check_install(){
     print("<ul>");
     $config_file = file_get_contents(__DIR__ . "/config.php");
     try{
-        token_get_all($config_file);
+        token_get_all($config_file, TOKEN_PARSE);
         print("<li>Syntax of config.php is OK</li>");
     } catch(ParseError $e){
-        print("Syntax of config.php is NOT OKAY:<br>" . $e->getMessage());
+        print("Syntax of config.php is NOT OKAY:<br>" . htmlspecialchars($e->getMessage()));
     }
 
     print("<li>Try load and bootstrap config. Errors after this " .
@@ -41,7 +69,7 @@ function check_install(){
         $stmt->execute([]);
         $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch(Exception $e){
-        print($e->getMessage());
+        print(htmlspecialchars($e->getMessage()));
         return;
     }
 
@@ -53,7 +81,7 @@ function check_install(){
         return;
     }
 
-    foreach([ "cards", "templates" ] as $dir){
+    foreach([ "templates" ] as $dir){
         $test = __DIR__ . "/{$dir}/._write_test_" . uniqid();
         if (@file_put_contents($test, 'ok') !== false) {
             unlink($test);

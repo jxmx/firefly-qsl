@@ -19,7 +19,7 @@ limitations under the License.
 require_once(__DIR__ . "/lib/include.php");
 
 $ff_page_title = $club_call;
-$ff_header_content = sprintf("<h2>%s QSLs</h2>", $club_name);
+$ff_header_content = sprintf("<h2>%s QSLs</h2>", h($club_name));
 
 $ff_additional_scripts = <<<EOT
 <script src="js/jquery-4.0.0.min.js"></script>
@@ -37,7 +37,7 @@ $qry = "SELECT DISTINCT(station) FROM qsos";
 $stmt = $db->pdo()->prepare($qry);
 $stmt->execute([]);
 $c = $stmt->fetchAll(PDO::FETCH_COLUMN);
-$avail_callsigns = implode(" ", $c);
+$avail_callsigns = h(implode(" ", $c));
 
 require_once(__DIR__ . "/header.php");
 ?>
@@ -47,7 +47,7 @@ require_once(__DIR__ . "/header.php");
 	<div class="row mt-2 gx-5">
 		<div class="col d-flex">
 			<div class="ff-panel">
-				<p>Welcome to the <?php echo $club_name; ?> QSL printing system.
+				<p>Welcome to the <?php echo h($club_name); ?> QSL printing system.
 				This system allows you retrieve and print QSLs for QSOs with the
 				callsigns listed to the right. To begin, enter your callsign
 				below and click Search for QSOs.</p>
@@ -64,8 +64,8 @@ require_once(__DIR__ . "/header.php");
 			<div class="ff-panel">
 				<p>
 				<b>Available QSLs from:</b> <?php echo $avail_callsigns; ?><br>
-				<b>First QSO Date:</b> <?php echo $qso_fdate; ?><br>
-				<b>Last QSO Date:</b> <?php echo $qso_ldate; ?>
+				<b>First QSO Date:</b> <?php echo h($qso_fdate); ?><br>
+				<b>Last QSO Date:</b> <?php echo h($qso_ldate); ?>
 				<hr>
 				<?php print $qsl_page_note; ?>
 				</p>

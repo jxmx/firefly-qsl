@@ -43,19 +43,44 @@ function clean_float($in): ?float {
 
 
 
-/** checks if a callsign is valid */
-function is_callsign($callsign){
-    $callsign_pattern = '/(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/i';
-    if( preg_match($callsign_pattern, $callsign)){
-        return true;
+/**
+ * Checks if a callsign is valid. The whole string must be letters, digits
+ * and "/" (so nothing else can ride along in front of a valid call) and
+ * it must end in an ITU-format callsign, optionally with a /suffix.
+ * Prefixed calls such as "VE3/K1ABC" are accepted.
+ */
+function is_callsign($callsign): bool {
+    if (!is_string($callsign) || !preg_match('#^[A-Z0-9/]{3,20}$#i', $callsign)) {
+        return false;
     }
-    return false;
+    $callsign_pattern = '/(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/i';
+    return preg_match($callsign_pattern, $callsign) === 1;
+}
+
+/** HTML-escapes a value for printing as text or inside a quoted attribute. */
+function h($value): string {
+    return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Returns $path if it is a path on this site ("/qsl/load.php?x=1"), or
+ * null. Rejects absolute URLs, protocol-relative "//host" and "/\host"
+ * forms, and anything with characters outside a small safe set, so the
+ * value cannot send the browser to another site.
+ */
+function safe_local_path(?string $path): ?string {
+    if ($path === null || !preg_match('#^/(?![/\\\\])[A-Za-z0-9/_\-.?=&]*$#', $path)) {
+        return null;
+    }
+    return $path;
 }
 
 /** returns an HTTP error and stops the processing */
 function http_error_response($code, $message){
-	http_response_code($code);
-	header("Content-Type: text/plain; charset=utf-8");
+	if (!headers_sent()) {
+		http_response_code($code);
+		header("Content-Type: text/plain; charset=utf-8");
+	}
 	printf("%d %s", $code, $message);
 	exit;
 }
@@ -81,31 +106,113 @@ function http_redirect(string $url, int $code = 302): void
 /** for privileged pages */
 function require_login(): void
 {
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
-
     if (empty($_SESSION['authenticated']) || $_SESSION['authenticated'] !== true) {
 
-        // Current request path + query
-        $current = $_SERVER['REQUEST_URI'];
-
-        // Only allow internal paths that start with "/"
-        // This prevents: http://evil.com, //evil.com, javascript:, etc.
-        if (!preg_match('#^/[A-Za-z0-9/_\-.?=&]*$#', $current)) {
+        // Only send internal paths back through the login page.
+        $current = safe_local_path($_SERVER['REQUEST_URI'] ?? '');
+        if ($current === null) {
             http_error_response(400, "invalid page redirection");
         }
 
-        $next = urlencode($current);
-
-        http_redirect("login.php?nextpage={$next}");
-        exit;
+        http_redirect("login.php?nextpage=" . urlencode($current));
     }
 }
 
+/** The session's anti-forgery token, created on first use. */
+function csrf_token(): string {
+    if (empty($_SESSION["csrf_token"])) {
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION["csrf_token"];
+}
 
+/** True if $token matches the session's anti-forgery token. */
+function csrf_valid($token): bool {
+    return is_string($token) && !empty($_SESSION["csrf_token"])
+        && hash_equals($_SESSION["csrf_token"], $token);
+}
 
+/** Stops with a 403 unless the POST carries the session's csrf_token field. */
+function require_csrf_post(): void {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        http_error_response(405, "invalid request method");
+    }
+    if (!csrf_valid($_POST['csrf_token'] ?? null)) {
+        http_error_response(403, "the page is out of date; go back, reload it and try again");
+    }
+}
 
+/** Security headers sent with every web response. */
+function send_security_headers(): void {
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; "
+        . "style-src 'self'; img-src 'self' data: blob:; font-src 'self'; "
+        . "connect-src 'self'; object-src 'none'; base-uri 'self'; "
+        . "form-action 'self'; frame-ancestors 'none'");
+    header("X-Frame-Options: DENY");
+    header("X-Content-Type-Options: nosniff");
+    header("Referrer-Policy: same-origin");
+    if (is_https()) {
+        header("Strict-Transport-Security: max-age=31536000");
+    }
+}
+
+/**
+ * Simple per-client rate limiting, stored in small files in the system
+ * temp directory so it needs no database table or PHP extension. Each
+ * bucket ("login", "render", ...) keeps the times of recent events for
+ * each client IP address.
+ *
+ * Behind a reverse proxy every client has the proxy's address, so the
+ * limit applies to all of them together.
+ */
+function rate_limit_dir(): string {
+    return sys_get_temp_dir() . "/fireflyqsl-ratelimit";
+}
+
+/**
+ * Counts the client's events in $bucket during the last $window seconds,
+ * first recording a new one when $record is true. Fails open (returns 0)
+ * if the temp directory cannot be used.
+ */
+function rate_limit_count(string $bucket, int $window, bool $record = false): int {
+    $dir = rate_limit_dir();
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true) && !is_dir($dir)) {
+        error_log("Firefly QSL: cannot create rate limit directory $dir");
+        return 0;
+    }
+    $client = $_SERVER['REMOTE_ADDR'] ?? 'cli';
+    $file = $dir . "/" . hash("sha256", dirname(__DIR__) . "|$bucket|$client");
+    $fh = @fopen($file, "c+");
+    if ($fh === false) {
+        return 0;
+    }
+    flock($fh, LOCK_EX);
+    $times = json_decode(stream_get_contents($fh), true);
+    $cutoff = time() - $window;
+    $times = array_values(array_filter(is_array($times) ? $times : [],
+        fn($t) => is_int($t) && $t > $cutoff));
+    if ($record) {
+        $times[] = time();
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, json_encode($times));
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return count($times);
+}
+
+/** Deletes rate limit files that have not been touched for a day. */
+function rate_limit_cleanup(): void {
+    foreach (glob(rate_limit_dir() . "/*") ?: [] as $file) {
+        if (filemtime($file) < time() - 86400) {
+            @unlink($file);
+        }
+    }
+}
 
 /**
  * Returns the ADIF band name (e.g. "40m") for a frequency in MHz, or null

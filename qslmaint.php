@@ -14,12 +14,21 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-$threshold = strtotime('-7 day');
-foreach( glob("cards/*.jpg") as $filename){
 
+// Housekeeping run now and then from footer.php. It does nothing when the
+// file is requested directly.
+if (!defined('FIREFLY_QSL')) {
+	http_response_code(404);
+	exit;
+}
+
+// Cards are no longer saved on the server; this clears out any left by
+// older versions.
+$threshold = strtotime('-7 day');
+foreach( glob(__DIR__ . "/cards/*.jpg") ?: [] as $filename){
 	if($threshold >= filemtime($filename)){
 		unlink($filename);
 	}
 }
 
-?>
+rate_limit_cleanup();

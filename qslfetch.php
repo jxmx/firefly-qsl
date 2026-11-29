@@ -18,28 +18,19 @@ limitations under the License.
 // This is the page title in <head>>. It's followed by "| Firefly QSL"
 require_once(__DIR__ . "/lib/include.php");
 
+if( ! is_callsign($_POST["call"] ?? null) ){
+	http_error_response(400, "invalid callsign format");
+}
+$call = strtoupper(strcleaner($_POST["call"]));
+
 $ff_page_title = $club_call;
-$ff_header_content = sprintf("<h2>%s QSLs</h2>", $club_name);
-
-$ff_additional_scripts = <<<EOT
-<script src="js/jquery-4.0.0.min.js"></script>
-<script src="js/jquery.validate-1.22.0.min.js"></script>
-<script src="js/qslfetch.js"></script>
-EOT;
-
-$qry = "SELECT MIN(STR_TO_DATE(qsodate, '%Y-%m-%d')) as qd from qsos;";
-$qso_fdate = $db->singleValResult($qry);
-
-$qry = "SELECT MAX(STR_TO_DATE(qsodate, '%Y-%m-%d')) as qd from qsos;";
-$qso_ldate = $db->singleValResult($qry);
+$ff_header_content = sprintf("<h2>%s QSLs</h2>", h($club_name));
 
 require_once(__DIR__ . "/header.php");
 
-if( ! is_callsign($_POST["call"]) ){
-	http_error_response(400, "invalid callsign format");
-}
-
-$call = strtoupper(strcleaner($_POST["call"]));
+$h_call = h($call);
+$h_club_name = h($club_name);
+$h_club_call = h($club_call);
 ?>
 
 <main>
@@ -59,7 +50,7 @@ try{
 	// The multi-QSO card sets how many QSOs fit on one card; without
 	// one, each card holds a single QSO.
 	$multi_card = card_load($db, "multi");
-	$max_qsos = $multi_card ? $multi_card['layout']['rows'] : 1;
+	$max_qsos = (int)($multi_card ? $multi_card['layout']['rows'] : 1);
 	$card_ready = card_load($db, "single") !== null;
 
 	if( count($rows) > 0 && !$card_ready ){
@@ -70,13 +61,13 @@ try{
 	} elseif( count($rows) > 0 ){
 
 		print <<<EOT
-			<p class="lead">Hello, {$call}! Thank you for working
-			{$club_name} ({$club_call})!</p>
+			<p class="lead">Hello, {$h_call}! Thank you for working
+			{$h_club_name} ({$h_club_call})!</p>
 			<p>You have the following QSOs available for QSL download:</p>
 
 			<form action="qslrender.php" method="POST"
-				name="qsofetch" id="qsofetch" onsubmit="return validateQsoFetchForm()">
-			<input type="hidden" name="call" value="{$call}" />
+				name="qsofetch" id="qsofetch">
+			<input type="hidden" name="call" value="{$h_call}" />
 			<input type="hidden" name="maxqso" value="{$max_qsos}" />
 
 			<table width="80%" class="table table-striped table-hover">
@@ -89,36 +80,25 @@ try{
 					<th>RST</th>
 					<th>Mode</th>
 					<th>Operator / Station</th>
-
 				</tr>
-			</head>
+			</thead>
+			<tbody>
 			EOT;
 
 		foreach($rows as $row){
-			$qsoid = $row['qsoid'];
-			$callsign = $row['callsign'];
-			$qsodate = sprintf("%s %s", $row['qsodate'], $row['timeon']);
+			$qsoid = (int)$row['qsoid'];
+			$callsign = h($row['callsign']);
+			$qsodate = h(sprintf("%s %s", $row['qsodate'], $row['timeon']));
 
-			if(strlen($row['freq'])){
-				$freqmode = sprintf("%.04f", $row['freq']);
+			if(strlen((string)$row['freq'])){
+				$freqmode = h(sprintf("%.04f", $row['freq']));
 			} else {
-				$freqmode = $row['band'];
+				$freqmode = h($row['band']);
 			}
 
-			if(is_int(strlen($row['rstrcvd']))){
-				$rstrcvd =  $row['rstrcvd'];
-			} else {
-				$rstrvcd = "--";
-				if(strcmp($row['mode'],"CW") or strcmp($row['mode'],"cw")){
-					$rstrcvd = "599";
-				} else {
-					$rstrcvd = "59";
-				}
-			}
-
-			$mode = $row['mode'];
-
-			$operator = sprintf("<td>%s on %s</td>", $row['operator'], $row['station']);
+			$rstrcvd = h(qso_rst($row));
+			$mode = h($row['mode']);
+			$operator = sprintf("<td>%s on %s</td>", h($row['operator']), h($row['station']));
 
 			print <<<EOT
 				<tr>
@@ -134,6 +114,7 @@ try{
 		}
 
 		print <<<EOT
+			</tbody>
 			</table>
 
 			<p>Click the checkbox next to each QSO you want to print on the certificate.
@@ -154,10 +135,10 @@ try{
 	}
 
 } catch(Exception $e){
-	$error = $e->getMessage();
+	error_log("Firefly QSL: qslfetch database error: " . $e->getMessage());
 	print <<<EOT
 		<div class="alert alert-danger text-center">
-		<h5>Database Error</h2>
+		<h5>Database Error</h5>
 		<p>Sorry, there appears to have been a database error and this cannot continue.</p>
 		</div>
 	EOT;

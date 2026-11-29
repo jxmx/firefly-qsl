@@ -1,5 +1,14 @@
 # Files the web server writes at runtime
 cards/*
 !cards/.placeholder
+!cards/.htaccess
 templates/*
 !templates/.placeholder
+!templates/.htaccess
+
+# Local settings and passwords (see config.php)
+config.local.php
+
+# Logs being loaded; keep them out of the repository and the web root
+*.adi
+*.adif

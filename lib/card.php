@@ -166,14 +166,6 @@ function card_default_font(array $wanted): string {
     return $fonts[0] ?? "";
 }
 
-/** Session token that the designer's POST requests must send back. */
-function card_csrf_token(): string {
-    if (empty($_SESSION["csrf_token"])) {
-        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION["csrf_token"];
-}
-
 /**
  * Checks and normalizes a layout from the designer. Returns the clean
  * layout, or a string describing the first problem found.
