@@ -44,8 +44,7 @@
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href="load.php">Load Log</a></li>
                     <li><a class="dropdown-item" href="qsladifout.php">ADIF Export</a></li>
-                    <li><a class="dropdown-item" href="#">Sample Card</a></li>
-                </ul>
+                    <li><a class="dropdown-item" href="designer.php">Card Designer</a></li>                </ul>
             </li>
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#"

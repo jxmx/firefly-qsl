@@ -56,12 +56,18 @@ try{
 	$stmt->execute($qry_params);
 	$rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-	if( count($rows) > 0 ){
-		if($qsl_qso_print_operator){
-			$th_operator = "<th>Operator / Station</th>";
-		} else {
-			$th_operator = "";
-		}
+	// The multi-QSO card sets how many QSOs fit on one card; without
+	// one, each card holds a single QSO.
+	$multi_card = card_load($db, "multi");
+	$max_qsos = $multi_card ? $multi_card['layout']['rows'] : 1;
+	$card_ready = card_load($db, "single") !== null;
+
+	if( count($rows) > 0 && !$card_ready ){
+		print <<<EOT
+		<div class="alert alert-warning">
+		QSL cards are not available yet. Please check back later.</div>
+		EOT;
+	} elseif( count($rows) > 0 ){
 
 		print <<<EOT
 			<p class="lead">Hello, {$call}! Thank you for working
@@ -71,7 +77,7 @@ try{
 			<form action="qslrender.php" method="POST"
 				name="qsofetch" id="qsofetch" onsubmit="return validateQsoFetchForm()">
 			<input type="hidden" name="call" value="{$call}" />
-			<input type="hidden" name="maxqso" value="{$qsl_num_qso_rows}" />
+			<input type="hidden" name="maxqso" value="{$max_qsos}" />
 
 			<table width="80%" class="table table-striped table-hover">
 			<thead>
@@ -82,7 +88,7 @@ try{
 					<th>Band/Freq</th>
 					<th>RST</th>
 					<th>Mode</th>
-					{$th_operator}
+					<th>Operator / Station</th>
 
 				</tr>
 			</head>
@@ -112,11 +118,7 @@ try{
 
 			$mode = $row['mode'];
 
-			if($qsl_qso_print_operator){
-				$operator = sprintf("<td>%s on %s</td>", $row['operator'], $row['station']);
-			} else {
-				$operator = "";
-			}
+			$operator = sprintf("<td>%s on %s</td>", $row['operator'], $row['station']);
 
 			print <<<EOT
 				<tr>
@@ -135,7 +137,7 @@ try{
 			</table>
 
 			<p>Click the checkbox next to each QSO you want to print on the certificate.
-			You may select up to {$qsl_num_qso_rows} QSOs per certificate.</p>
+			You may select up to {$max_qsos} QSO(s) per certificate.</p>
 
 			<button type="submit" class="btn btn-primary">Retrieve</button>
 			</form>

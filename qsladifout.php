@@ -17,7 +17,14 @@ limitations under the License.
 require_once(__DIR__ . "/lib/include.php");
 require_login();
 
+// Send the log as a file download (e.g. Q1ABC-20261128.adi) rather than
+// showing it in the browser.
+$adif_filename = sprintf("%s-%s.adi",
+	preg_replace('/[^A-Za-z0-9]+/', '_', $club_call), gmdate("Ymd"));
 header("Content-Type: text/plain; charset=utf-8");
+header("Content-Disposition: attachment; filename=\"{$adif_filename}\"");
+header("Cache-Control: no-store");
+header("X-Content-Type-Options: nosniff");
 
 $adif_ver = "3.1.8";
 $program_id = "Firefly QSL";

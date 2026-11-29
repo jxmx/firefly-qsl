@@ -177,6 +177,132 @@ main {
 	color: var(--pw-text);
 }
 
+/* ---- Card designer ---- */
+.designer-h {
+	font-size: var(--pw-size-base);
+	font-weight: 600;
+	margin-bottom: var(--pw-space-3);
+}
+
+.designer-empty {
+	border: 2px dashed var(--pw-control-border);
+	border-radius: var(--pw-radius-panel);
+	padding: var(--pw-space-6) var(--pw-space-4);
+	text-align: center;
+	color: var(--pw-muted);
+}
+
+.designer-stage {
+	position: relative;
+	line-height: 0;
+	user-select: none;
+	-webkit-user-select: none;
+	/* checkerboard behind transparent template areas */
+	background: repeating-conic-gradient(var(--pw-raised) 0 25%, var(--pw-surface) 0 50%) 0 0 / 16px 16px;
+	border: 1px solid var(--pw-border);
+}
+
+.designer-stage > img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.designer-empty.drop-target,
+.designer-stage.drop-target {
+	outline: 3px dashed var(--pw-focus);
+	outline-offset: 2px;
+}
+
+#stage-layer {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+
+.designer-el {
+	position: absolute;
+	visibility: hidden;
+	cursor: grab;
+	touch-action: none;
+	outline: 1px dashed rgba(var(--pw-focus-rgb), .55);
+	border-radius: 2px;
+}
+
+.designer-el > img {
+	display: block;
+	pointer-events: none;
+}
+
+.designer-el:hover {
+	outline: 1px solid var(--pw-focus);
+	background: rgba(var(--pw-focus-rgb), .08);
+}
+
+.designer-el.selected,
+.designer-el:focus-visible {
+	outline: 2px solid var(--pw-focus);
+	background: rgba(var(--pw-focus-rgb), .12);
+}
+
+.designer-el.dragging {
+	cursor: grabbing;
+}
+
+/* field being dragged from the Fields list onto the card */
+.designer-floating {
+	position: fixed;
+	z-index: 1080;
+	pointer-events: none;
+	cursor: grabbing;
+	outline: 2px solid var(--pw-focus);
+	background: rgba(var(--pw-focus-rgb), .12);
+}
+
+body.designer-dragging,
+body.designer-dragging * {
+	cursor: grabbing !important;
+	user-select: none;
+}
+
+.designer-ghost {
+	opacity: .45;
+	outline: none;
+	cursor: default;
+	pointer-events: none;
+}
+
+.designer-palette {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--pw-space-2);
+}
+
+.designer-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: .25rem;
+	padding: .25rem .6rem;
+	font-size: var(--pw-size-sm);
+	color: var(--pw-text);
+	background: var(--pw-raised);
+	border: 1px solid var(--pw-control-border);
+	border-radius: var(--pw-radius);
+	cursor: grab;
+	touch-action: none;
+}
+
+.designer-chip:hover:not(:disabled) {
+	background: var(--pw-hover);
+}
+
+.designer-chip:disabled {
+	cursor: default;
+	color: var(--pw-muted);
+	background: transparent;
+	border-style: dashed;
+}
+
 /* ---- Footer ---- */
 .ff-footer {
 	margin-top: auto;
