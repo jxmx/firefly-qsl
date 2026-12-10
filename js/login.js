@@ -6,7 +6,9 @@ $(function () {
 });
 
 // Add a custom rule called "callsign"
-const callsignRegex = /^(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/i;
+// Mirrors is_callsign() in lib/funcs.php: letters, digits and "/" only,
+// ending in an ITU callsign with an optional /suffix (EA1RCU/P, CT/EA1RCU).
+const callsignRegex = /^(?=[A-Z0-9\/]{3,20}$)[A-Z0-9\/]*?(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/i;
 $.validator.addMethod("callsign", function(value, element) {
     return this.optional(element) || callsignRegex.test(value);
 }, "Please enter a valid ITU-format amateur radio callsign.");
