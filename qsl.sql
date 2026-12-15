@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS `qsos` (
   `qsodate` char(14) DEFAULT NULL,
   `timeon` char(14) DEFAULT NULL,
   `operator` char(10) NOT NULL,
-  `station` char(10) NOT NULL,
+  `station` char(20) NOT NULL,
   `mode` char(30) DEFAULT NULL,
   `tstamp` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `location` varchar(255) DEFAULT NULL,
