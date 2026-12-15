@@ -73,6 +73,13 @@ example cards in `examples/` to try things out.
 8. Log in, open **Card Designer** from the menu, upload your card image, and
     place the fields to match your old configuration.
 
+## Upgrading an existing 3.x installation
+Installations created from 3.x before the station callsign column was widened
+store at most 10 characters of the station callsign. Source
+`upgrade_3_station_width.sql` into the database to allow up to 20, needed
+for long special-event calls such as `PI26SANTA/P`. Running it again is
+harmless.
+
 ## Basic Coniderations
 The application is designed to have simple, user-friendly URLs. For example,
 putting the base files in a subdirectory `/qsl` resultes in the URL

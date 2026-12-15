@@ -53,7 +53,7 @@ function is_callsign($callsign): bool {
     if (!is_string($callsign) || !preg_match('#^[A-Z0-9/]{3,20}$#i', $callsign)) {
         return false;
     }
-    $callsign_pattern = '/(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,2}[A-Z]{1,4}(?:\/[A-Z0-9]+)?$/i';
+    $callsign_pattern = '/(?:[A-Z]{1,2}|[0-9][A-Z])\d{1,4}[A-Z]{1,6}(?:\/[A-Z0-9]+)?$/i';
     return preg_match($callsign_pattern, $callsign) === 1;
 }
 

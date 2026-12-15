@@ -1,7 +1,8 @@
 ALTER TABLE qsos
     CHANGE county location VARCHAR(255),
     ADD COLUMN comment TEXT,
-    DROP COLUMN logid;
+    DROP COLUMN logid,
+    MODIFY station CHAR(20) NOT NULL;
 
 DROP TABLE loadlog;
 DROP TABLE trans;
